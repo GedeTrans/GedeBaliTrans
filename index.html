@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GEDE BALI Trans | Melangkah Demi Masa Depan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="#beranda" class="brand">
+        <img id="site-logo" src="logo.png" alt="Logo GEDE BALI Trans" class="brand-logo" />
+        <div class="brand-text">
+          <h1>GEDE BALI <span>TRANS</span></h1>
+          <p id="site-tagline">Melangkah Demi Masa Depan</p>
+        </div>
+      </a>
+
+      <nav class="nav-actions">
+        <div class="dropdown" id="service-dropdown">
+          <button class="dropdown-toggle" id="dropdown-btn" type="button">
+            <i class="fa-solid fa-layer-group"></i> Kategori Layanan
+            <i class="fa-solid fa-chevron-down arrow"></i>
+          </button>
+          <ul class="dropdown-menu" id="nav-category-list"></ul>
+        </div>
+
+        <button class="btn btn-wa" id="btn-konsultasi-gratis" type="button">
+          <i class="fa-brands fa-whatsapp"></i> Konsultasi Gratis
+        </button>
+
+        <button class="btn btn-admin" id="btn-open-admin" type="button" title="Kelola Website & Harga">
+          <i class="fa-solid fa-sliders"></i> Admin
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section id="beranda" class="hero">
+    <div class="container hero-content">
+      <div class="hero-badge"><i class="fa-solid fa-shield-halved"></i> Transportasi & Wisata Terpercaya di Bali</div>
+      <h2>Jelajahi Pulau Dewata & Aktivitas Harian Anda Bersama <span>GEDE BALI TRANS</span></h2>
+      <p class="hero-sub">Melangkah Demi Masa Depan — Layanan Paket Tour Bali, Rental Mobil, Rental Motor, hingga Antar Jemput Kantor & Anak Sekolah dengan armada prima, harga transparan, dan pemesanan langsung terhubung ke WhatsApp.</p>
+      <div class="hero-cta">
+        <a href="#layanan" class="btn btn-primary"><i class="fa-solid fa-compass"></i> Pilih Layanan Sekarang</a>
+        <button class="btn btn-outline-light" id="hero-wa-btn" type="button"><i class="fa-brands fa-whatsapp"></i> Konsultasi Gratis 24/7</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION LAYANAN UTAMA -->
+  <main id="layanan" class="main-content">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">LAYANAN KAMI</span>
+        <h2>Solusi Mobilitas & Wisata Terlengkap</h2>
+        <p>Harga beranda untuk sewa kendaraan & antar jemput menampilkan paket terbaik <strong>Bulanan</strong>. Klik <strong>Hitung Tarif & Pesan</strong> untuk simulasi otomatis Per Jam, Harian, Mingguan, atau Bulanan.</p>
+      </div>
+
+      <div class="category-tabs" id="category-tabs"></div>
+      <div class="services-grid" id="services-grid"></div>
+    </div>
+  </main>
+
+  <!-- SECTION PENILAIAN LAYANAN & STATISTIK PENGUNJUNG -->
+  <section id="ulasan-statistik" class="feedback-stats-section">
+    <div class="container">
+      <div class="stats-banner">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+          <div class="stat-info">
+            <h3 id="stat-visitors">12.480</h3>
+            <p>Total Pengunjung Website</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fa-solid fa-eye"></i></div>
+          <div class="stat-info">
+            <h3 id="stat-today">148</h3>
+            <p>Pengunjung Hari Ini</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fa-solid fa-car-side"></i></div>
+          <div class="stat-info">
+            <h3 id="stat-bookings">3.290+</h3>
+            <p>Perjalanan Sukses</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fa-solid fa-star"></i></div>
+          <div class="stat-info">
+            <h3 id="stat-rating">4.9 / 5.0</h3>
+            <p>Rating Kepuasan Pelanggan</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-wrapper">
+        <div class="review-form-box">
+          <h3><i class="fa-solid fa-pen-to-square"></i> Berikan Penilaian Layanan</h3>
+          <p>Pengalaman Anda sangat berarti bagi peningkatan kualitas GEDE BALI Trans.</p>
+          <form id="review-form">
+            <div class="form-group">
+              <label>Nama Lengkap</label>
+              <input type="text" id="rev-name" placeholder="Contoh: Made Wirawan" required />
+            </div>
+            <div class="form-group">
+              <label>Kategori Layanan yang Digunakan</label>
+              <select id="rev-service">
+                <option value="Paket Tour Travel">Paket Tour Travel</option>
+                <option value="Rental Mobil">Rental Mobil</option>
+                <option value="Rental Motor">Rental Motor</option>
+                <option value="Antar Jemput Kantor / Anak Sekolah">Antar Jemput Kantor / Anak Sekolah</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Rating Kepuasan</label>
+              <div class="star-selector" id="star-selector">
+                <i class="fa-solid fa-star active" data-val="1"></i>
+                <i class="fa-solid fa-star active" data-val="2"></i>
+                <i class="fa-solid fa-star active" data-val="3"></i>
+                <i class="fa-solid fa-star active" data-val="4"></i>
+                <i class="fa-solid fa-star active" data-val="5"></i>
+              </div>
+              <input type="hidden" id="rev-rating" value="5" />
+            </div>
+            <div class="form-group">
+              <label>Ulasan Anda</label>
+              <textarea id="rev-comment" rows="3" placeholder="Ceritakan pengalaman pelayanan, kebersihan unit, atau ketepatan waktu..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary full-width">Kirim Penilaian</button>
+          </form>
+        </div>
+
+        <div class="review-list-box">
+          <div class="review-list-header">
+            <h3><i class="fa-solid fa-comments"></i> Ulasan Pelanggan Terbaru</h3>
+            <span class="badge-verified"><i class="fa-solid fa-circle-check"></i> Terverifikasi</span>
+          </div>
+          <div id="reviews-container" class="reviews-scroll"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="brand">
+          <img id="footer-logo" src="logo.png" alt="Logo" class="brand-logo" />
+          <div class="brand-text">
+            <h3>GEDE BALI <span>TRANS</span></h3>
+            <p>Melangkah Demi Masa Depan</p>
+          </div>
+        </div>
+        <p class="footer-desc">Partner perjalanan wisata, sewa kendaraan harian hingga bulanan, dan antar jemput terpercaya di seluruh wilayah Bali.</p>
+      </div>
+      <div>
+        <h4>Layanan Utama</h4>
+        <ul class="footer-links" id="footer-category-list"></ul>
+      </div>
+      <div>
+        <h4>Kontak & Reservasi</h4>
+        <p><i class="fa-solid fa-location-dot"></i> Denpasar - Badung - Gianyar, Bali</p>
+        <p><i class="fa-brands fa-whatsapp"></i> <span id="footer-wa-text">+62 812-3456-7890</span></p>
+        <p><i class="fa-solid fa-clock"></i> Operasional 24 Jam</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 GEDE BALI Trans — Melangkah Demi Masa Depan. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <!-- MODAL SIMULASI HARGA & PEMESANAN WHATSAPP -->
+  <div class="modal-backdrop" id="booking-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <span class="modal-cat-badge" id="modal-category-label">Kategori</span>
+          <h3 id="modal-item-title">Nama Layanan</h3>
+        </div>
+        <button class="modal-close" id="close-booking-modal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-item-preview">
+          <img id="modal-item-img" src="" alt="Preview" />
+          <div id="modal-item-desc" class="modal-desc-text"></div>
+        </div>
+
+        <form id="booking-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nama Pemesan</label>
+              <input type="text" id="book-name" placeholder="Masukkan nama Anda" required />
+            </div>
+            <div class="form-group">
+              <label>No. WhatsApp Pemesan</label>
+              <input type="tel" id="book-phone" placeholder="0812xxxxxxxx" required />
+            </div>
+          </div>
+
+          <div id="duration-section">
+            <div class="form-group">
+              <label>Paket Durasi Sewa / Langganan</label>
+              <select id="book-unit">
+                <option value="hour">Per Jam</option>
+                <option value="day" selected>Harian (Per Hari)</option>
+                <option value="week">Mingguan (Per Minggu)</option>
+                <option value="month">Bulanan (Per Bulan)</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Tanggal & Jam Mulai</label>
+                <input type="datetime-local" id="book-start" required />
+              </div>
+              <div class="form-group">
+                <label>Tanggal & Jam Selesai</label>
+                <input type="datetime-local" id="book-end" required />
+              </div>
+            </div>
+            <div class="calc-badge" id="duration-summary">Estimasi Durasi: 1 Hari</div>
+          </div>
+
+          <div id="tour-section" style="display:none;">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Tanggal Mulai Tour</label>
+                <input type="date" id="tour-date" />
+              </div>
+              <div class="form-group">
+                <label>Jumlah Peserta (Pax)</label>
+                <input type="number" id="tour-pax" min="1" value="2" />
+              </div>
+            </div>
+          </div>
+
+          <div id="delivery-section" class="delivery-box" style="display:none;">
+            <label class="checkbox-card">
+              <input type="checkbox" id="book-delivery" />
+              <div>
+                <strong>Opsi Antar Unit ke Lokasi Anda (Bandara / Hotel / Rumah)</strong>
+                <p>Otomatis menambah biaya pengantaran sebesar <strong id="delivery-fee-label">Rp 50.000</strong></p>
+              </div>
+            </label>
+            <div class="form-group" id="delivery-address-wrap" style="display:none; margin-top:10px;">
+              <label>Alamat Pengantaran Unit</label>
+              <input type="text" id="book-delivery-address" placeholder="Contoh: Bandara Ngurah Rai / Hotel Kuta..." />
+            </div>
+          </div>
+
+          <div id="shuttle-map-section" class="shuttle-box" style="display:none;">
+            <label><i class="fa-solid fa-map-location-dot"></i> Tentukan Titik Jemput & Titik Antar di Peta (Klik Peta atau Ketik Alamat)</label>
+            <div class="map-mode-btns">
+              <button type="button" class="btn-map-mode active" id="mode-pickup"><i class="fa-solid fa-location-crosshairs"></i> Set Titik Jemput</button>
+              <button type="button" class="btn-map-mode" id="mode-dropoff"><i class="fa-solid fa-flag-checkered"></i> Set Titik Antar</button>
+            </div>
+            <div id="shuttle-map" style="height: 240px; border-radius: 10px; margin: 10px 0; border: 1px solid #333;"></div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Titik Jemput (Asal)</label>
+                <input type="text" id="pickup-location" placeholder="Klik peta atau ketik lokasi jemput" />
+              </div>
+              <div class="form-group">
+                <label>Titik Antar (Tujuan Sekolah / Kantor)</label>
+                <input type="text" id="dropoff-location" placeholder="Klik peta atau ketik lokasi antar" />
+              </div>
+            </div>
+          </div>
+
+          <div class="price-summary-box">
+            <div class="price-row">
+              <span>Tarif Dasar</span>
+              <span id="summary-base-price">Rp 0</span>
+            </div>
+            <div class="price-row" id="summary-delivery-row" style="display:none;">
+              <span>Biaya Antar Unit</span>
+              <span id="summary-delivery-price">Rp 50.000</span>
+            </div>
+            <div class="price-row total">
+              <span>Estimasi Total Pembayaran</span>
+              <span id="summary-total-price">Rp 0</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-wa full-width btn-lg">
+            <i class="fa-brands fa-whatsapp"></i> Pesan Sekarang via WhatsApp
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PANEL ADMIN -->
+  <div class="modal-backdrop" id="admin-modal">
+    <div class="modal-box modal-admin">
+      <div class="modal-header">
+        <div>
+          <span class="modal-cat-badge">CONTROL PANEL</span>
+          <h3>Dashboard Admin GEDE BALI Trans</h3>
+        </div>
+        <button class="modal-close" id="close-admin-modal">&times;</button>
+      </div>
+
+      <div id="admin-login-view" class="admin-login-box">
+        <i class="fa-solid fa-lock admin-lock-icon"></i>
+        <h4>Masuk ke Menu Admin</h4>
+        <p>Masukkan PIN Admin untuk mengedit layanan, harga, biaya antar, status aktif kategori, dan logo. (PIN Default: <strong>1234</strong>)</p>
+        <div class="form-group" style="max-width:260px; margin: 15px auto;">
+          <input type="password" id="admin-pin-input" placeholder="Masukkan PIN (1234)" />
+        </div>
+        <button class="btn btn-primary" id="btn-admin-login">Buka Dashboard Admin</button>
+      </div>
+
+      <div id="admin-dashboard-view" style="display:none;">
+        <div class="admin-tabs">
+          <button class="admin-tab active" data-tab="tab-general">Pengaturan Umum & Logo</button>
+          <button class="admin-tab" data-tab="tab-categories">Aktif / Nonaktifkan Kategori</button>
+          <button class="admin-tab" data-tab="tab-items">Edit Layanan, Foto & Harga</button>
+        </div>
+
+        <div class="admin-tab-content active" id="tab-general">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nomor WhatsApp Admin (Format 628...)</label>
+              <input type="text" id="adm-wa-number" />
+            </div>
+            <div class="form-group">
+              <label>Tagline Website</label>
+              <input type="text" id="adm-tagline" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Biaya Antar ke Tempat — Rental Mobil (Rp)</label>
+              <input type="number" id="adm-car-delivery" />
+            </div>
+            <div class="form-group">
+              <label>Biaya Antar ke Tempat — Rental Motor (Rp)</label>
+              <input type="number" id="adm-moto-delivery" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Ganti Logo Website (Upload File Gambar Baru)</label>
+            <input type="file" id="adm-logo-file" accept="image/*" />
+          </div>
+
+          <div class="admin-actions-bar">
+            <button class="btn btn-primary" id="btn-save-general"><i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan Umum</button>
+            <button class="btn btn-outline-light" id="btn-reset-default"><i class="fa-solid fa-rotate-left"></i> Reset ke Pengaturan Awal</button>
+          </div>
+        </div>
+
+        <div class="admin-tab-content" id="tab-categories">
+          <p class="admin-hint">Nonaktifkan kategori jika layanan sedang penuh atau ditutup sementara. Kategori nonaktif otomatis disembunyikan dari dropdown dan beranda.</p>
+          <div id="admin-category-toggles" class="toggle-list"></div>
+        </div>
+
+        <div class="admin-tab-content" id="tab-items">
+          <div class="admin-item-toolbar">
+            <select id="admin-filter-cat">
+              <option value="all">Semua Kategori</option>
+              <option value="tour">Paket Tour Travel</option>
+              <option value="car">Rental Mobil</option>
+              <option value="motor">Rental Motor</option>
+              <option value="shuttle">Antar Jemput Kantor / Sekolah</option>
+            </select>
+            <button class="btn btn-primary btn-sm" id="btn-add-new-item"><i class="fa-solid fa-plus"></i> Tambah Layanan Baru</button>
+          </div>
+
+          <div id="item-editor-card" class="editor-card" style="display:none;">
+            <h4 id="editor-title">Edit Layanan</h4>
+            <input type="hidden" id="edit-item-id" />
+            <div class="form-row">
+              <div class="form-group">
+                <label>Kategori</label>
+                <select id="edit-item-cat">
+                  <option value="tour">Paket Tour Travel</option>
+                  <option value="car">Rental Mobil</option>
+                  <option value="motor">Rental Motor</option>
+                  <option value="shuttle">Antar Jemput Kantor / Sekolah</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Nama Paket / Unit Kendaraan</label>
+                <input type="text" id="edit-item-name" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Deskripsi / Fasilitas</label>
+              <textarea id="edit-item-desc" rows="2"></textarea>
+            </div>
+
+            <div id="edit-tour-price-group" class="form-row">
+              <div class="form-group">
+                <label>Label Durasi Tour (Misal: 1 Hari / 3H2M / Bulanan)</label>
+                <input type="text" id="edit-tour-duration" placeholder="3 Hari 2 Malam" />
+              </div>
+              <div class="form-group">
+                <label>Harga Paket Tour (Rp)</label>
+                <input type="number" id="edit-tour-price" />
+              </div>
+            </div>
+
+            <div id="edit-rental-price-group">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Harga Per Jam (Rp)</label>
+                  <input type="number" id="edit-price-hour" />
+                </div>
+                <div class="form-group">
+                  <label>Harga Per Hari (Rp)</label>
+                  <input type="number" id="edit-price-day" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Harga Per Minggu (Rp)</label>
+                  <input type="number" id="edit-price-week" />
+                </div>
+                <div class="form-group">
+                  <label>Harga Per Bulan — Tampil di Beranda (Rp)</label>
+                  <input type="number" id="edit-price-month" />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>URL Foto Layanan</label>
+                <input type="text" id="edit-item-img-url" placeholder="https://..." />
+              </div>
+              <div class="form-group">
+                <label>Atau Upload Foto dari Perangkat</label>
+                <input type="file" id="edit-item-img-file" accept="image/*" />
+              </div>
+            </div>
+
+            <div class="editor-btns">
+              <button type="button" class="btn btn-primary" id="btn-save-item">Simpan Perubahan</button>
+              <button type="button" class="btn btn-outline-light" id="btn-cancel-item">Batal</button>
+            </div>
+          </div>
+
+          <div id="admin-items-list" class="admin-items-table"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
