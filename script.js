@@ -519,4 +519,235 @@ document.querySelectorAll(".admin-tab").forEach(tab => {
 function loadAdminDashboard() {
   // Tab 1: Umum & Logo
   document.getElementById("admin-wa-number").value = appData.settings.waNumber;
-  document.getElementById("admin-l
+  document.getElementById("admin-logo-preview").src = appData.settings.logoSrc;
+
+  // Tab 2: Kategori & Biaya Antar
+  const toggleContainer = document.getElementById("admin-category-toggles");
+  toggleContainer.innerHTML = "";
+  Object.values(appData.categories).forEach(cat => {
+    const div = document.createElement("div");
+    div.className = "toggle-card";
+    div.innerHTML = `
+      <span><strong>${cat.name}</strong></span>
+      <label>
+        <input type="checkbox" data-cat-toggle="${cat.id}" ${cat.active ? "checked" : ""} />
+        Aktif
+      </label>
+    `;
+    toggleContainer.appendChild(div);
+  });
+
+  document.getElementById("admin-car-delivery-fee").value = appData.settings.carDeliveryFee;
+  document.getElementById("admin-bike-delivery-fee").value = appData.settings.bikeDeliveryFee;
+
+  // Tab 3 & 4
+  renderAdminItemsList();
+  renderAdminReviewsList();
+}
+
+// Upload Logo Baru (Convert ke Base64 agar tersimpan di browser)
+let tempLogoBase64 = null;
+document.getElementById("admin-logo-upload").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    tempLogoBase64 = ev.target.result;
+    document.getElementById("admin-logo-preview").src = tempLogoBase64;
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById("btn-reset-logo").addEventListener("click", () => {
+  tempLogoBase64 = "logo.svg";
+  document.getElementById("admin-logo-preview").src = "logo.svg";
+});
+
+document.getElementById("btn-save-general").addEventListener("click", () => {
+  const wa = document.getElementById("admin-wa-number").value.replace(/\D/g, "");
+  const newPass = document.getElementById("admin-new-pass").value.trim();
+  if (wa) appData.settings.waNumber = wa;
+  if (tempLogoBase64) appData.settings.logoSrc = tempLogoBase64;
+  if (newPass) appData.settings.adminPass = newPass;
+
+  saveAppData();
+  alert("Pengaturan umum & logo berhasil disimpan!");
+});
+
+// Simpan Kategori & Biaya Antar
+document.getElementById("btn-save-categories").addEventListener("click", () => {
+  document.querySelectorAll("[data-cat-toggle]").forEach(cb => {
+    const catId = cb.dataset.catToggle;
+    if (appData.categories[catId]) {
+      appData.categories[catId].active = cb.checked;
+    }
+  });
+
+  appData.settings.carDeliveryFee = Number(document.getElementById("admin-car-delivery-fee").value) || 0;
+  appData.settings.bikeDeliveryFee = Number(document.getElementById("admin-bike-delivery-fee").value) || 0;
+
+  saveAppData();
+  alert("Status kategori & biaya antar berhasil diperbarui!");
+});
+
+// Kelola Item Layanan (Edit Foto, Harga, Tambah, Hapus)
+function renderAdminItemsList() {
+  const filter = document.getElementById("admin-filter-cat").value;
+  const container = document.getElementById("admin-items-list");
+  container.innerHTML = "";
+
+  appData.items
+    .filter(item => filter === "all" || item.category === filter)
+    .forEach(item => {
+      const row = document.createElement("div");
+      row.className = "admin-item-row";
+      row.innerHTML = `
+        <div class="admin-item-info">
+          <img src="${item.image}" alt="${item.name}" />
+          <div>
+            <strong>${item.name}</strong>
+            <div class="text-muted">${appData.categories[item.category]?.name} • ${formatRupiah(item.price)} ${item.unit}</div>
+          </div>
+        </div>
+        <div class="admin-item-btns">
+          <button class="btn btn-sm btn-outline" onclick="editAdminItem('${item.id}')">Edit</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteAdminItem('${item.id}')">Hapus</button>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+}
+
+document.getElementById("admin-filter-cat").addEventListener("change", renderAdminItemsList);
+
+document.getElementById("btn-add-new-item").addEventListener("click", () => {
+  document.getElementById("editor-box-title").textContent = "Tambah Paket / Armada Baru";
+  document.getElementById("edit-item-id").value = "";
+  document.getElementById("edit-item-name").value = "";
+  document.getElementById("edit-item-price").value = "";
+  document.getElementById("edit-item-unit").value = "/ Hari";
+  document.getElementById("edit-item-desc").value = "";
+  document.getElementById("edit-item-img-url").value = "";
+  document.getElementById("edit-item-file").value = "";
+  document.getElementById("item-editor-box").classList.remove("hidden");
+});
+
+window.editAdminItem = function (id) {
+  const item = appData.items.find(i => i.id === id);
+  if (!item) return;
+  document.getElementById("editor-box-title").textContent = "Edit Layanan";
+  document.getElementById("edit-item-id").value = item.id;
+  document.getElementById("edit-item-cat").value = item.category;
+  document.getElementById("edit-item-name").value = item.name;
+  document.getElementById("edit-item-price").value = item.price;
+  document.getElementById("edit-item-unit").value = item.unit;
+  document.getElementById("edit-item-desc").value = item.desc;
+  document.getElementById("edit-item-img-url").value = item.image;
+  document.getElementById("edit-item-file").value = "";
+  document.getElementById("item-editor-box").classList.remove("hidden");
+};
+
+window.deleteAdminItem = function (id) {
+  if (!confirm("Yakin ingin menghapus layanan ini?")) return;
+  appData.items = appData.items.filter(i => i.id !== id);
+  saveAppData();
+  renderAdminItemsList();
+};
+
+document.getElementById("btn-cancel-item").addEventListener("click", () => {
+  document.getElementById("item-editor-box").classList.add("hidden");
+});
+
+document.getElementById("btn-save-item").addEventListener("click", () => {
+  const id = document.getElementById("edit-item-id").value;
+  const category = document.getElementById("edit-item-cat").value;
+  const name = document.getElementById("edit-item-name").value.trim();
+  const price = Number(document.getElementById("edit-item-price").value);
+  const unit = document.getElementById("edit-item-unit").value.trim();
+  const desc = document.getElementById("edit-item-desc").value.trim();
+  const imgUrlInput = document.getElementById("edit-item-img-url").value.trim();
+  const fileInput = document.getElementById("edit-item-file").files[0];
+
+  if (!name || !price) {
+    alert("Nama layanan dan harga wajib diisi!");
+    return;
+  }
+
+  const finalizeSave = (finalImage) => {
+    if (id) {
+      const idx = appData.items.findIndex(i => i.id === id);
+      if (idx !== -1) {
+        appData.items[idx] = { id, category, name, price, unit, desc, image: finalImage };
+      }
+    } else {
+      appData.items.push({
+        id: "item-" + Date.now(),
+        category,
+        name,
+        price,
+        unit,
+        desc,
+        image: finalImage
+      });
+    }
+    saveAppData();
+    renderAdminItemsList();
+    document.getElementById("item-editor-box").classList.add("hidden");
+  };
+
+  if (fileInput) {
+    const reader = new FileReader();
+    reader.onload = ev => finalizeSave(ev.target.result);
+    reader.readAsDataURL(fileInput);
+  } else {
+    finalizeSave(imgUrlInput || "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80");
+  }
+});
+
+// Moderasi Ulasan & Reset Statistik
+function renderAdminReviewsList() {
+  const container = document.getElementById("admin-reviews-list");
+  container.innerHTML = "";
+  appData.reviews.forEach(rev => {
+    const row = document.createElement("div");
+    row.className = "admin-item-row";
+    row.innerHTML = `
+      <div>
+        <strong>${rev.name}</strong> (${rev.rating}★) - <small>${rev.service}</small>
+        <p class="text-muted">${rev.comment}</p>
+      </div>
+      <button class="btn btn-sm btn-danger" onclick="deleteAdminReview('${rev.id}')">Hapus</button>
+    `;
+    container.appendChild(row);
+  });
+}
+
+window.deleteAdminReview = function (id) {
+  appData.reviews = appData.reviews.filter(r => r.id !== id);
+  saveAppData();
+  renderAdminReviewsList();
+};
+
+document.getElementById("btn-reset-stats").addEventListener("click", () => {
+  const todayStr = new Date().toISOString().split("T")[0];
+  localStorage.setItem(VISITOR_KEY, JSON.stringify({ total: 1, todayDate: todayStr, todayCount: 1 }));
+  initVisitorStats();
+  alert("Statistik pengunjung berhasil di-reset.");
+});
+
+// ==========================================
+// UTILITY MODAL & NAVIGASI MOBILE
+// ==========================================
+document.querySelectorAll(".close-modal").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.getElementById(btn.dataset.close).classList.add("hidden");
+  });
+});
+
+document.getElementById("btn-mobile-menu").addEventListener("click", () => {
+  document.getElementById("nav-links").classList.toggle("show");
+});
+
+// Jalankan Saat Halaman Dimuat
+initVisitorStats();
+renderAll();
