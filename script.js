@@ -1,356 +1,522 @@
-// ============================================================
-// KONFIGURASI UTAMA (Ubah Nomor WhatsApp & Akun Admin di sini)
-// ============================================================
-const CONFIG = {
-    whatsappNumber: "6287830373084", // Gunakan format 628xxx tanpa tanda + atau spasi
-    adminUsername: "Admin",
-    adminPassword: "Ari123"
+// ==========================================
+// DATA DEFAULT & KONFIGURASI GEDE BALI TRANS
+// ==========================================
+const DEFAULT_DATA = {
+  settings: {
+    waNumber: "6287830373084",
+    logoSrc: "logo.svg",
+    adminPass: "admin123",
+    carDeliveryFee: 50000,
+    bikeDeliveryFee: 50000
+  },
+  categories: {
+    tour: { id: "tour", name: "Tour Travel", icon: "fa-map-location-dot", active: true },
+    mobil: { id: "mobil", name: "Rental Mobil", icon: "fa-car", active: true },
+    motor: { id: "motor", name: "Rental Motor", icon: "fa-motorcycle", active: true },
+    antar_jemput: { id: "antar_jemput", name: "Antar Jemput Kantor / Sekolah", icon: "fa-school", active: true }
+  },
+  items: [
+    // 1. PAKET TOUR TRAVEL (Harga Pasaran Bali)
+    {
+      id: "tour-1",
+      category: "tour",
+      name: "Full Day Nusa Penida West Tour",
+      price: 750000,
+      unit: "/ Paket (Min. 2 Pax)",
+      desc: "Tiket Fast Boat PP Sanur, Mobil AC + Driver Guide di Nusa Penida, Kelingking Beach, Broken Beach, Angel's Billabong & Crystal Bay.",
+      image: "https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      id: "tour-2",
+      category: "tour",
+      name: "Ubud & Kintamani Volcano Tour",
+      price: 550000,
+      unit: "/ Mobil (Max 6 Orang)",
+      desc: "Private Car + BBM + Driver. Kunjungan: Tegalalang Rice Terrace, Kintamani View Gunung Batur, Tirta Empul & Alas Harum.",
+      image: "https://images.unsplash.com/photo-1555400038-63f5ba517a47?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      id: "tour-3",
+      category: "tour",
+      name: "Bedugul & Tanah Lot Sunset Tour",
+      price: 600000,
+      unit: "/ Mobil (Max 6 Orang)",
+      desc: "Private Car + BBM + Driver. Kunjungan: Pura Ulun Danu Beratan Bedugul, Handara Gate, Jatiluwih & Sunset di Pura Tanah Lot.",
+      image: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      id: "tour-4",
+      category: "tour",
+      name: "Uluwatu Kecak & Jimbaran Dinner",
+      price: 500000,
+      unit: "/ Mobil (Max 6 Orang)",
+      desc: "Private Car + BBM + Driver. Kunjungan: Pantai Melasti / Padang-Padang, Pura Uluwatu, Tari Kecak Sunset & Pantai Jimbaran.",
+      image: "https://images.unsplash.com/photo-1539367628448-4bc5c9d171c8?auto=format&fit=crop&w=800&q=80"
+    },
+
+    // 2. RENTAL MOBIL
+    {
+      id: "mobil-1",
+      category: "mobil",
+      name: "Toyota All New Avanza / Daihatsu Xenia",
+      price: 300000,
+      unit: "/ 24 Jam (Lepas Kunci)",
+      desc: "Kapasitas 7 Penumpang, Transmisi Manual / Matic tersedia, AC Dingin, Audio Bluetooth, Kondisi Bersih & Terawat.",
+      image: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      id: "mobil-2",
+      category: "mobil",
+      name: "Honda Brio RS / Toyota Agya Matic",
+      price: 250000,
+      unit: "/ 24 Jam (Lepas Kunci)",
+      desc: "City car lincah & irit BBM untuk keliling area Seminyak, Canggu, Kuta & Ubud. Transmisi Matic nyaman.",
+      image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      id: "mobil-3",
+      category: "mobil",
+      name: "Toyota Innova Reborn (Dengan Driver + BBM)",
+      price: 850000,
+      unit: "/ 12 Jam",
+      desc: "Kenyamanan premium untuk keluarga & tamu VIP. Sudah termasuk jasa driver ramah berpengalaman & BBM.",
+      image: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=800&q=80"
+    },
+
+    // 3. RENTAL MOTOR
+    {
+      id: "motor-1",
+      category: "motor",
+      name: "Honda Scoopy / Beat Street",
+      price: 80000,
+      unit: "/ 24 Jam",
+      desc: "Termasuk 2 Helm SNI bersih, 2 Jas Hujan & Phone Holder. Mesin prima dan irit bahan bakar.",
+      image: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      id: "motor-2",
+      category: "motor",
+      name: "Yamaha NMAX 155 / Honda PCX 160",
+      price: 140000,
+      unit: "/ 24 Jam",
+      desc: "Maxi scooter nyaman untuk perjalanan jarak jauh ke Ubud, Kintamani, atau Uluwatu. Bagasi luas + 2 Helm SNI.",
+      image: "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=800&q=80"
+    },
+
+    // 4. ANTAR JEMPUT KANTOR / ANAK SEKOLAH
+    {
+      id: "aj-1",
+      category: "antar_jemput",
+      name: "Langganan Antar Jemput Anak Sekolah (Bulanan)",
+      price: 900000,
+      unit: "/ Bulan (PP Senin-Jumat)",
+      desc: "Layanan antar jemput aman, driver tetap yang terpercaya, notifikasi WhatsApp saat anak dijemput & tiba di sekolah.",
+      image: "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      id: "aj-2",
+      category: "antar_jemput",
+      name: "Antar Jemput Karyawan Kantor (Bulanan)",
+      price: 1100000,
+      unit: "/ Bulan (PP Area Denpasar-Badung)",
+      desc: "Bebas lelah macet & parkir. Penjemputan tepat waktu sesuai jadwal masuk dan pulang kerja.",
+      image: "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=800&q=80"
+    }
+  ],
+  reviews: [
+    {
+      id: "rev-1",
+      name: "Andi Pratama",
+      service: "Tour Travel",
+      rating: 5,
+      comment: "Paket Nusa Penida-nya mantap! Driver sangat membantu ambil foto di Kelingking Beach dan jemput tepat waktu.",
+      date: "2026-11-28"
+    },
+    {
+      id: "rev-2",
+      name: "Siska Wulandari",
+      service: "Rental Mobil",
+      rating: 5,
+      comment: "Unit Avanza bersih wangi, diantar langsung ke Bandara Ngurah Rai tanpa ribet. Harga sangat transparan.",
+      date: "2026-12-01"
+    }
+  ]
 };
 
-// DATA AWAL DEFAULT (Akan tampil saat pertama kali website dibuka)
-const defaultProducts = [
-    {
-        id: 1,
-        name: "Paket Tour Nusa Penida Barat (1 Hari)",
-        category: "tour",
-        price: 650000,
-        unit: "/ Pax (Min. 2 Orang)",
-        image: "https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=800&q=80",
-        desc: "Tiket Fastboat PP, Mobil Private AC di Nusa Penida, Kelingking Beach, Broken Beach, Angel's Billabong, Crystal Bay & Makan Siang."
-    },
-    {
-        id: 2,
-        name: "Toyota All New Avanza / Veloz",
-        category: "mobil",
-        price: 350000,
-        unit: "/ 24 Jam (Lepas Kunci)",
-        image: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=800&q=80",
-        desc: "Kapasitas 7 Penumpang, Transmisi Matic/Manual, AC Double Blower, Audio Bluetooth, Kondisi Bersih & Wangi."
-    },
-    {
-        id: 3,
-        name: "Toyota Innova Reborn",
-        category: "mobil",
-        price: 650000,
-        unit: "/ 12 Jam (Include Sopir & BBM)",
-        image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80",
-        desc: "Kenyamanan premium untuk keluarga & VIP. Sudah termasuk jasa driver profesional berbahasa Indonesia/Inggris dan BBM."
-    },
-    {
-        id: 4,
-        name: "Yamaha NMAX 155 Connected",
-        category: "motor",
-        price: 130000,
-        unit: "/ 24 Jam",
-        image: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80",
-        desc: "Motor matic bongsor nyaman untuk jarak jauh. Termasuk 2 Helm SNI bersih, jas hujan, dan phone holder."
-    },
-    {
-        id: 5,
-        name: "Honda Vario 160 ABS",
-        category: "motor",
-        price: 95000,
-        unit: "/ 24 Jam",
-        image: "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=800&q=80",
-        desc: "Lincah dan irit bahan bakar untuk keliling Canggu, Seminyak, hingga Ubud. Termasuk 2 Helm SNI & Jas Hujan."
+// ==========================================
+// STATE & PENYIMPANAN LOKAL (LOCALSTORAGE)
+// ==========================================
+const STORAGE_KEY = "gede_bali_trans_db_v1";
+const VISITOR_KEY = "gede_bali_trans_visitors_v1";
+
+let appData = loadAppData();
+let activeCategory = "all";
+
+function loadAppData() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    try {
+      return JSON.parse(saved);
+    } catch (e) {
+      return structuredClone(DEFAULT_DATA);
     }
-];
-
-// INISIALISASI DATA DARI LOCALSTORAGE
-let products = JSON.parse(localStorage.getItem('gbt_products')) || defaultProducts;
-let currentFilter = 'all';
-
-function saveToStorage() {
-    localStorage.setItem('gbt_products', JSON.stringify(products));
+  }
+  return structuredClone(DEFAULT_DATA);
 }
 
-function formatRupiah(angka) {
-    return new Intl.NumberFormat('id-ID', {
-        style: 'currency',
-        currency: 'IDR',
-        minimumFractionDigits: 0
-    }).format(angka);
+function saveAppData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+  renderAll();
 }
 
-function getCategoryLabel(cat) {
-    if (cat === 'tour') return 'Paket Tour';
-    if (cat === 'mobil') return 'Rental Mobil';
-    if (cat === 'motor') return 'Rental Motor';
-    return cat;
+function formatRupiah(num) {
+  return "Rp " + Number(num).toLocaleString("id-ID");
 }
 
-// ============================================================
-// RENDER KATALOG PELANGGAN
-// ============================================================
-function renderProducts() {
-    const grid = document.getElementById('productGrid');
-    grid.innerHTML = '';
+// ==========================================
+// STATISTIK PENGUNJUNG
+// ==========================================
+function initVisitorStats() {
+  const todayStr = new Date().toISOString().split("T")[0];
+  let stats = JSON.parse(localStorage.getItem(VISITOR_KEY)) || {
+    total: 1247,
+    todayDate: todayStr,
+    todayCount: 33
+  };
 
-    const filtered = currentFilter === 'all' 
-        ? products 
-        : products.filter(p => p.category === currentFilter);
+  if (stats.todayDate !== todayStr) {
+    stats.todayDate = todayStr;
+    stats.todayCount = 0;
+  }
 
-    if (filtered.length === 0) {
-        grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:#9ca3af;">Belum ada layanan pada kategori ini.</p>`;
-        return;
-    }
+  // Hitung 1x per sesi tab browser
+  if (!sessionStorage.getItem("visited_session")) {
+    stats.total += 1;
+    stats.todayCount += 1;
+    sessionStorage.setItem("visited_session", "true");
+    localStorage.setItem(VISITOR_KEY, JSON.stringify(stats));
+  }
 
-    filtered.forEach(item => {
-        const card = document.createElement('div');
-        card.className = 'product-card';
-        card.innerHTML = `
-            <div class="product-img-wrapper">
-                <span class="category-badge">${getCategoryLabel(item.category)}</span>
-                <img src="${item.image}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/400x250?text=Gede+Bali+Trans'">
-            </div>
-            <div class="product-body">
-                <h3>${item.name}</h3>
-                <p class="product-desc">${item.desc}</p>
-                <div class="product-footer">
-                    <div class="price-box">
-                        <span class="price">${formatRupiah(item.price)}</span>
-                        <span class="unit">${item.unit}</span>
-                    </div>
-                    <button class="btn-book-wa" onclick="openBookingModal(${item.id})">
-                        <i class="fab fa-whatsapp"></i> Pesan
-                    </button>
-                </div>
-            </div>
-        `;
-        grid.appendChild(card);
-    });
+  document.getElementById("stat-visitors").textContent = stats.total.toLocaleString("id-ID");
+  document.getElementById("stat-today").textContent = stats.todayCount.toLocaleString("id-ID");
+  document.getElementById("admin-total-visits").textContent = stats.total.toLocaleString("id-ID");
+  document.getElementById("admin-today-visits").textContent = stats.todayCount.toLocaleString("id-ID");
 }
 
-function filterProducts(category, btnElement) {
-    currentFilter = category;
-    document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
-    btnElement.classList.add('active');
-    renderProducts();
-}
+// ==========================================
+// RENDER TAMPILAN UTAMA
+// ==========================================
+function renderAll() {
+  // 1. Logo & Kontak WA
+  document.getElementById("site-logo").src = appData.settings.logoSrc;
+  document.getElementById("footer-logo").src = appData.settings.logoSrc;
+  document.getElementById("footer-wa-display").textContent = "+" + appData.settings.waNumber;
 
-// ============================================================
-// FITUR BOOKING WHATSAPP OTOMATIS
-// ============================================================
-function openBookingModal(id) {
-    const product = products.find(p => p.id === id);
-    if (!product) return;
+  const generalWaUrl = `https://wa.me/${appData.settings.waNumber}?text=${encodeURIComponent("Halo GEDE BALI Trans, saya ingin bertanya mengenai layanan transportasi & tour di Bali.")}`;
+  document.getElementById("hero-wa-btn").href = generalWaUrl;
+  document.getElementById("floating-wa").href = generalWaUrl;
 
-    document.getElementById('bookProductName').value = product.name;
-    document.getElementById('bookProductPrice').value = `${formatRupiah(product.price)} ${product.unit}`;
-    document.getElementById('bookProductCategory').value = getCategoryLabel(product.category);
-    document.getElementById('bookingItemTitle').innerText = `${product.name} — ${formatRupiah(product.price)} ${product.unit}`;
+  // 2. Render Tabs Kategori yang Aktif
+  const tabsContainer = document.getElementById("category-tabs");
+  const footerList = document.getElementById("footer-services-list");
+  tabsContainer.innerHTML = "";
+  footerList.innerHTML = "";
 
-    // Set default tanggal ke hari ini
-    document.getElementById('custDate').valueAsDate = new Date();
-    document.getElementById('bookingModal').style.display = 'block';
-}
+  const activeCats = Object.values(appData.categories).filter(c => c.active);
 
-function sendToWhatsApp(e) {
-    e.preventDefault();
+  // Pastikan activeCategory valid
+  if (activeCategory !== "all" && !appData.categories[activeCategory]?.active) {
+    activeCategory = "all";
+  }
 
-    const prodName = document.getElementById('bookProductName').value;
-    const prodPrice = document.getElementById('bookProductPrice').value;
-    const prodCat = document.getElementById('bookProductCategory').value;
-    const custName = document.getElementById('custName').value;
-    const custDate = document.getElementById('custDate').value;
-    const custDuration = document.getElementById('custDuration').value;
-    const custPickup = document.getElementById('custPickup').value;
-    const custNotes = document.getElementById('custNotes').value || "-";
+  // Tombol "Semua Layanan"
+  const allBtn = document.createElement("button");
+  allBtn.className = `cat-btn ${activeCategory === "all" ? "active" : ""}`;
+  allBtn.innerHTML = `<i class="fa-solid fa-layer-group"></i> Semua Layanan`;
+  allBtn.onclick = () => {
+    activeCategory = "all";
+    renderAll();
+  };
+  tabsContainer.appendChild(allBtn);
 
-    const message = 
-`Halo *GEDE BALI TRANS*, saya ingin melakukan pemesanan:
-
-*Kategori:* ${prodCat}
-*Layanan/Unit:* ${prodName}
-*Tarif:* ${prodPrice}
-----------------------------------
-*Nama Pemesan:* ${custName}
-*Tanggal Mulai:* ${custDate}
-*Durasi:* ${custDuration} Hari/Pax
-*Lokasi Jemput:* ${custPickup}
-*Catatan:* ${custNotes}
-
-Mohon info ketersediaannya. Terima kasih!`;
-
-    const waUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
-    window.open(waUrl, '_blank');
-    closeModal('bookingModal');
-}
-
-// ============================================================
-// SISTEM LOGIN & CRUD ADMIN (TAMBAH, EDIT, HAPUS)
-// ============================================================
-function openLoginModal() {
-    const isLoggedIn = sessionStorage.getItem('gbt_admin_logged') === 'true';
-    if (isLoggedIn) {
-        openAdminDashboard();
-    } else {
-        document.getElementById('loginError').innerText = '';
-        document.getElementById('loginModal').style.display = 'block';
-    }
-}
-
-function handleAdminLogin(e) {
-    e.preventDefault();
-    const user = document.getElementById('adminUser').value.trim();
-    const pass = document.getElementById('adminPass').value.trim();
-
-    if (user === CONFIG.adminUsername && pass === CONFIG.adminPassword) {
-        sessionStorage.setItem('gbt_admin_logged', 'true');
-        closeModal('loginModal');
-        updateAdminNavState();
-        openAdminDashboard();
-    } else {
-        document.getElementById('loginError').innerText = 'Username atau password salah!';
-    }
-}
-
-function logoutAdmin() {
-    sessionStorage.removeItem('gbt_admin_logged');
-    closeModal('adminDashboardModal');
-    updateAdminNavState();
-}
-
-function updateAdminNavState() {
-    const btn = document.getElementById('btnAdminNav');
-    if (sessionStorage.getItem('gbt_admin_logged') === 'true') {
-        btn.classList.add('logged-in');
-        btn.innerHTML = '<i class="fas fa-user-check"></i> Dashboard Admin';
-    } else {
-        btn.classList.remove('logged-in');
-        btn.innerHTML = '<i class="fas fa-user-shield"></i> Admin';
-    }
-}
-
-function openAdminDashboard() {
-    renderAdminTable();
-    document.getElementById('adminDashboardModal').style.display = 'block';
-}
-
-function renderAdminTable() {
-    const tbody = document.getElementById('adminProductTable');
-    tbody.innerHTML = '';
-
-    products.forEach(item => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td><img src="${item.image}" class="admin-thumb" onerror="this.src='https://via.placeholder.com/60x42'"></td>
-            <td><strong>${item.name}</strong></td>
-            <td>${getCategoryLabel(item.category)}</td>
-            <td>${formatRupiah(item.price)} <small>${item.unit}</small></td>
-            <td>
-                <button class="btn-edit-sm" onclick="editProduct(${item.id})" title="Edit"><i class="fas fa-edit"></i> Edit</button>
-                <button class="btn-danger-sm" onclick="deleteProduct(${item.id})" title="Hapus"><i class="fas fa-trash"></i></button>
-            </td>
-        `;
-        tbody.appendChild(tr);
-    });
-}
-
-// Konversi gambar upload lokal ke Base64 agar tersimpan di browser
-function previewUploadImage(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        document.getElementById('prodImage').value = e.target.result;
+  activeCats.forEach(cat => {
+    const btn = document.createElement("button");
+    btn.className = `cat-btn ${activeCategory === cat.id ? "active" : ""}`;
+    btn.innerHTML = `<i class="fa-solid ${cat.icon}"></i> ${cat.name}`;
+    btn.onclick = () => {
+      activeCategory = cat.id;
+      renderAll();
     };
-    reader.readAsDataURL(file);
+    tabsContainer.appendChild(btn);
+
+    const li = document.createElement("li");
+    li.textContent = cat.name;
+    footerList.appendChild(li);
+  });
+
+  // 3. Banner Info Biaya Antar (Mobil / Motor)
+  const noticeEl = document.getElementById("delivery-notice");
+  const noticeText = document.getElementById("delivery-notice-text");
+  if (activeCategory === "mobil") {
+    noticeEl.classList.remove("hidden");
+    noticeText.textContent = `Opsi antar jemput unit mobil ke lokasi/bandara tersedia dengan tambahan biaya ${formatRupiah(appData.settings.carDeliveryFee)}.`;
+  } else if (activeCategory === "motor") {
+    noticeEl.classList.remove("hidden");
+    noticeText.textContent = `Opsi antar jemput unit motor ke lokasi/hotel tersedia dengan tambahan biaya ${formatRupiah(appData.settings.bikeDeliveryFee)}.`;
+  } else {
+    noticeEl.classList.add("hidden");
+  }
+
+  // 4. Render Kartu Layanan
+  const grid = document.getElementById("services-grid");
+  grid.innerHTML = "";
+
+  const visibleItems = appData.items.filter(item => {
+    const catObj = appData.categories[item.category];
+    if (!catObj || !catObj.active) return false;
+    if (activeCategory !== "all" && item.category !== activeCategory) return false;
+    return true;
+  });
+
+  if (visibleItems.length === 0) {
+    grid.innerHTML = `<p class="text-muted">Belum ada layanan aktif pada kategori ini.</p>`;
+  } else {
+    visibleItems.forEach(item => {
+      const catName = appData.categories[item.category]?.name || "";
+      const card = document.createElement("div");
+      card.className = "service-card";
+      card.innerHTML = `
+        <div class="service-img-wrap">
+          <img src="${item.image}" alt="${item.name}" loading="lazy" />
+          <span class="service-badge">${catName}</span>
+        </div>
+        <div class="service-body">
+          <h3>${item.name}</h3>
+          <p class="service-desc">${item.desc}</p>
+          <div class="service-footer">
+            <div class="price-tag">
+              <strong>${formatRupiah(item.price)}</strong>
+              <span>${item.unit}</span>
+            </div>
+            <button class="btn btn-wa btn-sm" onclick="openBookingModal('${item.id}')">
+              <i class="fa-brands fa-whatsapp"></i> Pesan
+            </button>
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  // 5. Render Ulasan & Rata-rata Rating
+  renderReviews();
 }
 
-function saveProduct(e) {
-    e.preventDefault();
+// ==========================================
+// SISTEM PENILAIAN PENGUNJUNG
+// ==========================================
+function renderReviews() {
+  const list = document.getElementById("reviews-list");
+  list.innerHTML = "";
 
-    const id = document.getElementById('prodId').value;
-    const name = document.getElementById('prodName').value;
-    const category = document.getElementById('prodCategory').value;
-    const price = parseInt(document.getElementById('prodPrice').value);
-    const unit = document.getElementById('prodUnit').value;
-    const image = document.getElementById('prodImage').value || 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=800&q=80';
-    const desc = document.getElementById('prodDesc').value;
+  if (appData.reviews.length === 0) {
+    document.getElementById("stat-rating").textContent = "5.0 / 5.0";
+    list.innerHTML = `<p class="text-muted">Belum ada ulasan. Jadilah yang pertama memberikan penilaian!</p>`;
+    return;
+  }
 
-    if (id) {
-        // MODE EDIT
-        const index = products.findIndex(p => p.id == id);
-        if (index !== -1) {
-            products[index] = { id: Number(id), name, category, price, unit, image, desc };
-        }
-    } else {
-        // MODE TAMBAH BARU
-        const newProduct = {
-            id: Date.now(),
-            name,
-            category,
-            price,
-            unit,
-            image,
-            desc
-        };
-        products.unshift(newProduct);
-    }
+  const totalStars = appData.reviews.reduce((sum, r) => sum + Number(r.rating), 0);
+  const avg = (totalStars / appData.reviews.length).toFixed(1);
+  document.getElementById("stat-rating").textContent = `${avg} / 5.0`;
 
-    saveToStorage();
-    renderProducts();
-    renderAdminTable();
-    resetProductForm();
-    alert('Data layanan berhasil disimpan!');
+  appData.reviews.slice().reverse().forEach(rev => {
+    const starsHtml = Array.from({ length: 5 }, (_, i) =>
+      `<i class="fa-${i < rev.rating ? "solid" : "regular"} fa-star"></i>`
+    ).join("");
+
+    const card = document.createElement("div");
+    card.className = "review-card";
+    card.innerHTML = `
+      <div class="review-top">
+        <strong>${rev.name}</strong>
+        <div class="review-stars">${starsHtml}</div>
+      </div>
+      <span class="review-service-pill">${rev.service}</span>
+      <p>${rev.comment}</p>
+      <small class="text-muted">${rev.date}</small>
+    `;
+    list.appendChild(card);
+  });
 }
 
-function editProduct(id) {
-    const item = products.find(p => p.id === id);
-    if (!item) return;
-
-    document.getElementById('formTitle').innerText = 'Edit Layanan / Armada';
-    document.getElementById('prodId').value = item.id;
-    document.getElementById('prodName').value = item.name;
-    document.getElementById('prodCategory').value = item.category;
-    document.getElementById('prodPrice').value = item.price;
-    document.getElementById('prodUnit').value = item.unit;
-    document.getElementById('prodImage').value = item.image;
-    document.getElementById('prodDesc').value = item.desc;
-
-    document.getElementById('btnSaveProd').innerHTML = '<i class="fas fa-check"></i> Update Produk';
-    document.getElementById('btnCancelEdit').style.display = 'inline-flex';
-    document.getElementById('productForm').scrollIntoView({ behavior: 'smooth' });
-}
-
-function deleteProduct(id) {
-    if (confirm('Yakin ingin menghapus layanan/armada ini?')) {
-        products = products.filter(p => p.id !== id);
-        saveToStorage();
-        renderProducts();
-        renderAdminTable();
-    }
-}
-
-function resetProductForm() {
-    document.getElementById('productForm').reset();
-    document.getElementById('prodId').value = '';
-    document.getElementById('formTitle').innerText = 'Tambah Layanan / Armada Baru';
-    document.getElementById('btnSaveProd').innerHTML = '<i class="fas fa-save"></i> Simpan Produk';
-    document.getElementById('btnCancelEdit').style.display = 'none';
-}
-
-// ============================================================
-// UTILITAS MODAL & MOBILE MENU
-// ============================================================
-function closeModal(modalId) {
-    document.getElementById(modalId).style.display = 'none';
-}
-
-function toggleMobileMenu() {
-    document.getElementById('navLinks').classList.toggle('active');
-}
-
-window.onclick = function(event) {
-    if (event.target.classList.contains('modal')) {
-        event.target.style.display = 'none';
-    }
-};
-
-// JALANKAN SAAT HALAMAN DIMUAT
-document.addEventListener('DOMContentLoaded', () => {
-    renderProducts();
-    updateAdminNavState();
+// Input Bintang Interaktif
+document.querySelectorAll("#star-input i").forEach(star => {
+  star.addEventListener("click", () => {
+    const val = Number(star.dataset.val);
+    document.getElementById("rev-rating").value = val;
+    document.querySelectorAll("#star-input i").forEach((s, idx) => {
+      s.classList.toggle("active", idx < val);
+    });
+  });
 });
 
+document.getElementById("review-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const newRev = {
+    id: "rev-" + Date.now(),
+    name: document.getElementById("rev-name").value.trim(),
+    service: document.getElementById("rev-service").value,
+    rating: Number(document.getElementById("rev-rating").value),
+    comment: document.getElementById("rev-comment").value.trim(),
+    date: new Date().toISOString().split("T")[0]
+  };
+  appData.reviews.push(newRev);
+  saveAppData();
+  e.target.reset();
+  alert("Terima kasih! Penilaian Anda telah ditampilkan.");
+});
+
+// ==========================================
+// MODAL BOOKING & INTEGRASI WHATSAPP
+// ==========================================
+let currentBookingItem = null;
+
+window.openBookingModal = function (itemId) {
+  const item = appData.items.find(i => i.id === itemId);
+  if (!item) return;
+  currentBookingItem = item;
+
+  document.getElementById("book-item-id").value = item.id;
+  document.getElementById("book-item-name").textContent = item.name;
+  document.getElementById("book-base-price").textContent = `${formatRupiah(item.price)} ${item.unit}`;
+  document.getElementById("book-qty").value = 1;
+  document.getElementById("book-date").valueAsDate = new Date();
+
+  const deliveryBox = document.getElementById("delivery-option-box");
+  const deliveryCheck = document.getElementById("book-delivery-check");
+  const deliveryAddrGroup = document.getElementById("delivery-address-group");
+  const shuttleBox = document.getElementById("shuttle-option-box");
+
+  deliveryCheck.checked = false;
+  deliveryAddrGroup.classList.add("hidden");
+  deliveryBox.classList.add("hidden");
+  shuttleBox.classList.add("hidden");
+
+  if (item.category === "mobil" || item.category === "motor") {
+    deliveryBox.classList.remove("hidden");
+    const fee = item.category === "mobil" ? appData.settings.carDeliveryFee : appData.settings.bikeDeliveryFee;
+    document.getElementById("modal-delivery-fee-label").textContent = formatRupiah(fee);
+  } else if (item.category === "antar_jemput") {
+    shuttleBox.classList.remove("hidden");
+  }
+
+  updateBookingTotal();
+  document.getElementById("booking-modal").classList.remove("hidden");
+};
+
+function updateBookingTotal() {
+  if (!currentBookingItem) return;
+  const qty = Math.max(1, Number(document.getElementById("book-qty").value) || 1);
+  let total = currentBookingItem.price * qty;
+
+  const isDelivery = document.getElementById("book-delivery-check").checked;
+  if (isDelivery && (currentBookingItem.category === "mobil" || currentBookingItem.category === "motor")) {
+    const fee = currentBookingItem.category === "mobil"
+      ? Number(appData.settings.carDeliveryFee)
+      : Number(appData.settings.bikeDeliveryFee);
+    total += fee;
+  }
+
+  document.getElementById("book-total-price").textContent = formatRupiah(total);
+}
+
+document.getElementById("book-qty").addEventListener("input", updateBookingTotal);
+document.getElementById("book-delivery-check").addEventListener("change", e => {
+  document.getElementById("delivery-address-group").classList.toggle("hidden", !e.target.checked);
+  updateBookingTotal();
+});
+
+document.getElementById("booking-form").addEventListener("submit", e => {
+  e.preventDefault();
+  if (!currentBookingItem) return;
+
+  const name = document.getElementById("book-name").value.trim();
+  const date = document.getElementById("book-date").value;
+  const qty = Number(document.getElementById("book-qty").value);
+  const notes = document.getElementById("book-notes").value.trim();
+  const catName = appData.categories[currentBookingItem.category]?.name || "";
+
+  let extraText = "";
+  let total = currentBookingItem.price * qty;
+
+  if (currentBookingItem.category === "mobil" || currentBookingItem.category === "motor") {
+    const isDelivery = document.getElementById("book-delivery-check").checked;
+    if (isDelivery) {
+      const fee = currentBookingItem.category === "mobil"
+        ? Number(appData.settings.carDeliveryFee)
+        : Number(appData.settings.bikeDeliveryFee);
+      const addr = document.getElementById("book-address").value.trim() || "-";
+      total += fee;
+      extraText += `\n• *Opsi Antar Unit:* Ya (+${formatRupiah(fee)})\n• *Alamat Antar:* ${addr}`;
+    } else {
+      extraText += `\n• *Opsi Antar Unit:* Ambil sendiri di pool/garasi`;
+    }
+  }
+
+  if (currentBookingItem.category === "antar_jemput") {
+    const pickup = document.getElementById("book-pickup").value.trim();
+    const dropoff = document.getElementById("book-dropoff").value.trim();
+    extraText += `\n• *Titik Jemput:* ${pickup}\n• *Tujuan:* ${dropoff}`;
+  }
+
+  const waMessage =
+`Halo *GEDE BALI Trans*, saya ingin melakukan pemesanan:
+
+• *Kategori:* ${catName}
+• *Layanan:* ${currentBookingItem.name}
+• *Nama Pemesan:* ${name}
+• *Tanggal Mulai:* ${date}
+• *Jumlah/Durasi:* ${qty} (${currentBookingItem.unit})${extraText}
+• *Catatan:* ${notes || "-"}
+
+*Estimasi Total:* ${formatRupiah(total)}
+
+Mohon konfirmasi ketersediaannya. Terima kasih!`;
+
+  const waUrl = `https://wa.me/${appData.settings.waNumber}?text=${encodeURIComponent(waMessage)}`;
+  window.open(waUrl, "_blank");
+  document.getElementById("booking-modal").classList.add("hidden");
+});
+
+// ==========================================
+// PANEL ADMIN (LOGIN & PENGELOLAAN)
+// ==========================================
+document.getElementById("btn-open-admin").addEventListener("click", () => {
+  document.getElementById("admin-modal").classList.remove("hidden");
+});
+
+document.getElementById("btn-admin-login").addEventListener("click", () => {
+  const pass = document.getElementById("admin-password-input").value;
+  if (pass === appData.settings.adminPass) {
+    document.getElementById("admin-login-view").classList.add("hidden");
+    document.getElementById("admin-dashboard-view").classList.remove("hidden");
+    loadAdminDashboard();
+  } else {
+    alert("Password admin salah!");
+  }
+});
+
+// Navigasi Tab Admin
+document.querySelectorAll(".admin-tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".admin-tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".admin-tab-pane").forEach(p => p.classList.add("hidden"));
+    tab.classList.add("active");
+    document.getElementById(tab.dataset.tab).classList.remove("hidden");
+  });
+});
+
+function loadAdminDashboard() {
+  // Tab 1: Umum & Logo
+  document.getElementById("admin-wa-number").value = appData.settings.waNumber;
+  document.getElementById("admin-l
