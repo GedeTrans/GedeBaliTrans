@@ -2,7 +2,7 @@ const STORAGE_KEY = 'gede_bali_trans_data_v1';
 
 const defaultData = {
   settings: {
-    whatsapp: '6281234567890',
+    whatsapp: '6287830373084',
     tagline: 'Melangkah Demi Masa Depan',
     logo: 'logo.png',
     carDeliveryFee: 50000,
