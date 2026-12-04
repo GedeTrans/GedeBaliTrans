@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GEDE BALI TRANS — Melangkah Demi Masa Depan</title>
+  <title>GEDE BALI Trans - Tour Travel, Rental Mobil & Motor Bali</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -15,22 +15,22 @@
   <!-- NAVBAR -->
   <header class="navbar">
     <div class="container nav-container">
-      <a href="#beranda" class="brand">
-        <img id="site-logo" src="logo-gede-bali-trans.png" alt="GEDE BALI TRANS" />
+      <a href="#" class="brand">
+        <img id="site-logo" src="logo.svg" alt="GEDE BALI Trans Logo" />
       </a>
 
       <nav class="nav-links" id="nav-links">
         <a href="#beranda">Beranda</a>
-        <a href="#layanan">Layanan</a>
+        <a href="#layanan">Layanan Kami</a>
         <a href="#ulasan">Penilaian</a>
         <a href="#kontak">Kontak</a>
       </nav>
 
       <div class="nav-actions">
-        <button type="button" id="btn-open-admin" class="btn-admin-trigger">
+        <button id="btn-open-admin" class="btn-admin-trigger" title="Panel Pengelola Website">
           <i class="fa-solid fa-gear"></i> <span>Admin</span>
         </button>
-        <button type="button" id="btn-mobile-menu" class="mobile-menu-btn" aria-label="Buka Menu">
+        <button id="btn-mobile-menu" class="mobile-menu-btn">
           <i class="fa-solid fa-bars"></i>
         </button>
       </div>
@@ -41,89 +41,89 @@
   <section id="beranda" class="hero">
     <div class="hero-overlay"></div>
     <div class="container hero-content">
-      <img id="hero-logo" src="logo-gede-bali-trans.png" alt="Logo GEDE BALI TRANS" class="hero-logo-img" />
-      <span class="badge-hero"><i class="fa-solid fa-shield-halved"></i> Melangkah Demi Masa Depan • Bali</span>
-      <h1>Perjalanan Aman, Nyaman &amp; Terpercaya di <span class="highlight">GEDE BALI TRANS</span></h1>
-      <p>Paket Tour Travel pilihan, Rental Mobil &amp; Rental Motor dengan opsi antar ke lokasi, serta Antar Jemput Kantor &amp; Anak Sekolah.</p>
+      <span class="badge-hero"><i class="fa-solid fa-location-dot"></i> Melayani Seluruh Wilayah Bali</span>
+      <h1>Jelajahi Keindahan Pulau Dewata Bersama <span class="highlight">GEDE BALI Trans</span></h1>
+      <p>Solusi lengkap perjalanan Anda di Bali: Paket Wisata Private, Rental Mobil Lepas Kunci / Dengan Sopir, Sewa Motor Terawat, hingga Antar Jemput Kantor & Anak Sekolah.</p>
       <div class="hero-buttons">
-        <a href="#layanan" class="btn btn-red"><i class="fa-solid fa-car-side"></i> Lihat Layanan</a>
-        <a href="#" id="hero-wa-btn" target="_blank" rel="noopener" class="btn btn-wa"><i class="fa-brands fa-whatsapp"></i> Chat WhatsApp</a>
+        <a href="#layanan" class="btn btn-primary"><i class="fa-solid fa-compass"></i> Pilih Layanan</a>
+        <a href="#" id="hero-wa-btn" class="btn btn-wa"><i class="fa-brands fa-whatsapp"></i> Konsultasi Gratis</a>
       </div>
 
-      <!-- STATISTIK PENGUNJUNG -->
+      <!-- STATISTIK PENGUNJUNG & RINGKASAN -->
       <div class="stats-bar">
         <div class="stat-item">
           <i class="fa-solid fa-users"></i>
           <div>
-            <strong id="stat-visitors">0</strong>
+            <strong id="stat-visitors">1,248</strong>
             <span>Total Pengunjung</span>
           </div>
         </div>
         <div class="stat-item">
-          <i class="fa-solid fa-chart-line"></i>
+          <i class="fa-solid fa-eye"></i>
           <div>
-            <strong id="stat-today">0</strong>
+            <strong id="stat-today">34</strong>
             <span>Pengunjung Hari Ini</span>
           </div>
         </div>
         <div class="stat-item">
           <i class="fa-solid fa-star"></i>
           <div>
-            <strong id="stat-rating">5.0 / 5.0</strong>
-            <span>Rating Pengunjung</span>
+            <strong id="stat-rating">4.9 / 5.0</strong>
+            <span>Kepuasan Pelanggan</span>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- LAYANAN -->
+  <!-- LAYANAN UTAMA -->
   <main id="layanan" class="container section-padding">
     <div class="section-header">
-      <h2>Kategori Layanan Kami</h2>
-      <p>Klik kategori di bawah untuk memfilter layanan atau klik tombol <strong>Pesan</strong> untuk langsung terhubung ke WhatsApp.</p>
+      <h2>Layanan Transportasi & Wisata</h2>
+      <p>Pilih kategori layanan sesuai kebutuhan perjalanan Anda. Pemesanan langsung terhubung ke WhatsApp admin kami.</p>
     </div>
 
-    <!-- TABS KATEGORI -->
+    <!-- TAB KATEGORI (Dinamis sesuai status Aktif/Nonaktif di Admin) -->
     <div class="category-tabs" id="category-tabs"></div>
 
-    <!-- BANNER BIAYA ANTAR (RENTAL MOBIL & MOTOR) -->
+    <!-- BANNER INFO BIAYA ANTAR (Muncul khusus di Rental Mobil & Motor) -->
     <div id="delivery-notice" class="delivery-notice hidden">
-      <i class="fa-solid fa-location-dot"></i>
+      <i class="fa-solid fa-truck-fast"></i>
       <span id="delivery-notice-text"></span>
     </div>
 
-    <!-- DAFTAR LAYANAN -->
+    <!-- GRID KARTU LAYANAN -->
     <div class="services-grid" id="services-grid"></div>
   </main>
 
-  <!-- PENILAIAN PENGUNJUNG -->
+  <!-- KOLOM PENILAIAN PENGUNJUNG -->
   <section id="ulasan" class="reviews-section section-padding">
     <div class="container">
       <div class="section-header">
-        <h2>Penilaian Pengunjung</h2>
-        <p>Berikan rating dan ulasan Anda setelah menggunakan layanan GEDE BALI TRANS</p>
+        <h2>Penilaian & Ulasan Pengunjung</h2>
+        <p>Bagikan pengalaman Anda menggunakan layanan GEDE BALI Trans</p>
       </div>
 
       <div class="reviews-layout">
+        <!-- Form Input Penilaian -->
         <div class="review-form-card">
-          <h3>Kirim Penilaian</h3>
+          <h3>Tulis Penilaian Anda</h3>
           <form id="review-form">
             <div class="form-group">
-              <label for="rev-name">Nama Anda *</label>
-              <input type="text" id="rev-name" required placeholder="Contoh: Wayan Budi" />
+              <label for="rev-name">Nama Lengkap</label>
+              <input type="text" id="rev-name" placeholder="Contoh: Budi Santoso" required />
             </div>
             <div class="form-group">
-              <label for="rev-service">Kategori Layanan</label>
-              <select id="rev-service">
+              <label for="rev-service">Layanan yang Digunakan</label>
+              <select id="rev-service" required>
                 <option value="Tour Travel">Tour Travel</option>
                 <option value="Rental Mobil">Rental Mobil</option>
                 <option value="Rental Motor">Rental Motor</option>
-                <option value="Antar Jemput Kantor / Anak Sekolah">Antar Jemput Kantor / Anak Sekolah</option>
+                <option value="Antar Jemput Kantor / Sekolah">Antar Jemput Kantor / Sekolah</option>
               </select>
             </div>
             <div class="form-group">
-              <label>Rating</label>
+              <label>Rating Bintang</label>
               <div class="star-rating-input" id="star-input">
                 <i class="fa-solid fa-star active" data-val="1"></i>
                 <i class="fa-solid fa-star active" data-val="2"></i>
@@ -134,13 +134,14 @@
               <input type="hidden" id="rev-rating" value="5" />
             </div>
             <div class="form-group">
-              <label for="rev-comment">Komentar / Pengalaman *</label>
-              <textarea id="rev-comment" rows="3" required placeholder="Tulis ulasan Anda..."></textarea>
+              <label for="rev-comment">Ulasan Anda</label>
+              <textarea id="rev-comment" rows="3" placeholder="Ceritakan pelayanan driver, kondisi armada, atau paket tour..." required></textarea>
             </div>
-            <button type="submit" class="btn btn-red w-100">Kirim Penilaian</button>
+            <button type="submit" class="btn btn-primary w-100">Kirim Penilaian</button>
           </form>
         </div>
 
+        <!-- Daftar Penilaian -->
         <div class="reviews-list" id="reviews-list"></div>
       </div>
     </div>
@@ -150,37 +151,39 @@
   <footer id="kontak" class="footer">
     <div class="container footer-grid">
       <div>
-        <img id="footer-logo" src="logo-gede-bali-trans.png" alt="GEDE BALI TRANS" class="footer-logo" />
-        <p>Melangkah demi masa depan bersama layanan transportasi &amp; wisata terpercaya di Bali.</p>
+        <img id="footer-logo" src="logo.svg" alt="GEDE BALI Trans" class="footer-logo" />
+        <p>Partner perjalanan terpercaya Anda di Bali. Aman, nyaman, tepat waktu, dan harga bersahabat.</p>
       </div>
       <div>
-        <h4>Layanan Aktif</h4>
+        <h4>Layanan Kami</h4>
         <ul id="footer-services-list"></ul>
       </div>
       <div>
-        <h4>Kontak &amp; WhatsApp</h4>
-        <p><i class="fa-solid fa-location-dot"></i> Bali, Indonesia</p>
+        <h4>Hubungi Kami</h4>
+        <p><i class="fa-solid fa-location-dot"></i> Denpasar - Badung, Bali, Indonesia</p>
         <p><i class="fa-brands fa-whatsapp"></i> <span id="footer-wa-display">+62 812-3456-7890</span></p>
+        <p><i class="fa-solid fa-clock"></i> Operasional: 24 Jam (Booking Online)</p>
       </div>
     </div>
     <div class="footer-bottom">
-      <p>&copy; 2026 GEDE BALI TRANS. All Rights Reserved.</p>
+      <p>&copy; 2026 GEDE BALI Trans. All Rights Reserved.</p>
     </div>
   </footer>
 
-  <!-- FLOATING WHATSAPP -->
-  <a href="#" id="floating-wa" target="_blank" rel="noopener" class="floating-wa" aria-label="WhatsApp">
+  <!-- FLOATING WHATSAPP BUTTON -->
+  <a href="#" id="floating-wa" class="floating-wa" title="Chat WhatsApp Sekarang">
     <i class="fa-brands fa-whatsapp"></i>
   </a>
 
-  <!-- MODAL PEMESANAN -->
-  <div id="booking-modal" class="modal hidden" role="dialog" aria-modal="true">
+  <!-- MODAL PEMESANAN / BOOKING KE WHATSAPP -->
+  <div id="booking-modal" class="modal hidden">
     <div class="modal-content">
       <div class="modal-header">
-        <h3>Form Pemesanan</h3>
-        <button type="button" class="close-modal" data-close="booking-modal" aria-label="Tutup">&times;</button>
+        <h3 id="modal-service-title">Form Pemesanan</h3>
+        <button class="close-modal" data-close="booking-modal">&times;</button>
       </div>
       <form id="booking-form">
+        <input type="hidden" id="book-item-id" />
         <div class="booking-summary-box">
           <p id="book-item-name" class="fw-bold"></p>
           <p id="book-base-price" class="text-muted"></p>
@@ -188,7 +191,7 @@
 
         <div class="form-group">
           <label for="book-name">Nama Pemesan *</label>
-          <input type="text" id="book-name" required placeholder="Masukkan nama lengkap" />
+          <input type="text" id="book-name" required placeholder="Masukkan nama Anda" />
         </div>
 
         <div class="form-row">
@@ -197,120 +200,121 @@
             <input type="date" id="book-date" required />
           </div>
           <div class="form-group">
-            <label for="book-qty">Jumlah (Hari / Pax / Bulan) *</label>
+            <label for="book-qty" id="book-qty-label">Jumlah (Hari / Pax / Bulan) *</label>
             <input type="number" id="book-qty" min="1" value="1" required />
           </div>
         </div>
 
-        <!-- Opsi Antar ke Tempat (Rental Mobil & Motor) -->
+        <!-- Opsi Khusus Rental Mobil & Motor (Antar ke Tempat) -->
         <div id="delivery-option-box" class="delivery-box hidden">
           <label class="checkbox-label">
             <input type="checkbox" id="book-delivery-check" />
-            <span>Antar Unit ke Lokasi / Tempat (+ <strong id="modal-delivery-fee-label">Rp 50.000</strong>)</span>
+            <span>Antar Unit ke Lokasi / Bandara / Hotel (+ <strong id="modal-delivery-fee-label">Rp 50.000</strong>)</span>
           </label>
           <div id="delivery-address-group" class="form-group mt-2 hidden">
-            <label for="book-address">Alamat Antar / Lokasi Tujuan *</label>
-            <input type="text" id="book-address" placeholder="Contoh: Bandara / Hotel / Rumah" />
+            <label for="book-address">Alamat / Nama Hotel / Terminal Bandara *</label>
+            <input type="text" id="book-address" placeholder="Contoh: Bandara Ngurah Rai / Hotel Kuta..." />
           </div>
         </div>
 
-        <!-- Opsi Antar Jemput Kantor / Anak Sekolah -->
+        <!-- Opsi Khusus Antar Jemput Kantor / Sekolah -->
         <div id="shuttle-option-box" class="hidden">
           <div class="form-group">
-            <label for="book-pickup">Titik Jemput *</label>
-            <input type="text" id="book-pickup" placeholder="Alamat penjemputan" />
+            <label for="book-pickup">Alamat Penjemputan *</label>
+            <input type="text" id="book-pickup" placeholder="Alamat rumah / titik jemput" />
           </div>
           <div class="form-group">
-            <label for="book-dropoff">Tujuan Kantor / Sekolah *</label>
-            <input type="text" id="book-dropoff" placeholder="Nama sekolah / kantor" />
+            <label for="book-dropoff">Alamat Tujuan (Kantor / Sekolah) *</label>
+            <input type="text" id="book-dropoff" placeholder="Nama sekolah / kantor tujuan" />
           </div>
         </div>
 
         <div class="form-group">
-          <label for="book-notes">Catatan Tambahan</label>
-          <input type="text" id="book-notes" placeholder="Jam jemput atau permintaan khusus" />
+          <label for="book-notes">Catatan Tambahan (Opsional)</label>
+          <input type="text" id="book-notes" placeholder="Misal: Jam jemput 07.00 WITA, butuh helm 2, dll." />
         </div>
 
         <div class="total-price-bar">
-          <span>Total Estimasi:</span>
+          <span>Estimasi Total:</span>
           <strong id="book-total-price">Rp 0</strong>
         </div>
 
         <button type="submit" class="btn btn-wa w-100">
-          <i class="fa-brands fa-whatsapp"></i> Kirim Pesanan ke WhatsApp
+          <i class="fa-brands fa-whatsapp"></i> Pesan Sekarang via WhatsApp
         </button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL ADMIN -->
-  <div id="admin-modal" class="modal hidden" role="dialog" aria-modal="true">
+  <!-- MODAL PANEL ADMIN -->
+  <div id="admin-modal" class="modal hidden">
     <div class="modal-content modal-lg">
       <div class="modal-header">
-        <h3><i class="fa-solid fa-user-shield"></i> Menu Admin — GEDE BALI TRANS</h3>
-        <button type="button" class="close-modal" data-close="admin-modal" aria-label="Tutup">&times;</button>
+        <h3><i class="fa-solid fa-shield-halved"></i> Panel Admin - GEDE BALI Trans</h3>
+        <button class="close-modal" data-close="admin-modal">&times;</button>
       </div>
 
-      <!-- Login Admin -->
+      <!-- Layar Login Admin -->
       <div id="admin-login-view">
-        <p class="mb-3">Masukkan password admin (default: <strong>admin123</strong>)</p>
+        <p class="mb-3">Masukkan password admin untuk mengelola layanan, harga, logo, dan kategori. <br><small class="text-muted">(Password default: <code>admin123</code>)</small></p>
         <div class="form-group">
-          <input type="password" id="admin-password-input" placeholder="Password admin..." />
+          <input type="password" id="admin-password-input" placeholder="Masukkan password..." />
         </div>
-        <button type="button" id="btn-admin-login" class="btn btn-red">Masuk</button>
+        <button id="btn-admin-login" class="btn btn-primary">Masuk Panel Admin</button>
       </div>
 
-      <!-- Dashboard Admin -->
+      <!-- Dashboard Admin (Tersembunyi sebelum login) -->
       <div id="admin-dashboard-view" class="hidden">
         <div class="admin-nav">
-          <button type="button" class="admin-tab active" data-tab="tab-general">Logo &amp; WA</button>
-          <button type="button" class="admin-tab" data-tab="tab-categories">Aktif/Nonaktif &amp; Biaya Antar</button>
-          <button type="button" class="admin-tab" data-tab="tab-items">Edit Layanan, Foto &amp; Harga</button>
-          <button type="button" class="admin-tab" data-tab="tab-stats">Statistik &amp; Ulasan</button>
+          <button class="admin-tab active" data-tab="tab-general">Pengaturan Umum & Logo</button>
+          <button class="admin-tab" data-tab="tab-categories">Aktif/Nonaktif & Biaya Antar</button>
+          <button class="admin-tab" data-tab="tab-items">Edit Layanan, Foto & Harga</button>
+          <button class="admin-tab" data-tab="tab-stats">Statistik & Ulasan</button>
         </div>
 
-        <!-- Tab 1: Logo & WA -->
-        <div id="tab-general" class="admin-tab-pane">
+        <!-- TAB 1: PENGATURAN UMUM & LOGO -->
+        <div id="tab-general" class="admin-tab-pane active">
           <div class="form-group">
-            <label for="admin-wa-number">Nomor WhatsApp (format: 628xxxxxxxxxx)</label>
-            <input type="text" id="admin-wa-number" />
+            <label>Nomor WhatsApp Admin (Gunakan kode negara 62 tanpa +)</label>
+            <input type="text" id="admin-wa-number" placeholder="6281234567890" />
           </div>
           <div class="form-group">
-            <label for="admin-logo-upload">Edit / Ganti Logo</label>
+            <label>Ganti Logo Website (Upload file PNG / JPG / SVG)</label>
             <input type="file" id="admin-logo-upload" accept="image/*" />
             <div class="logo-preview-box mt-2">
-              <img id="admin-logo-preview" src="logo-gede-bali-trans.png" alt="Preview Logo" />
-              <button type="button" id="btn-reset-logo" class="btn btn-sm btn-outline">Reset Logo Default</button>
+              <img id="admin-logo-preview" src="logo.svg" alt="Preview Logo" />
+              <button type="button" id="btn-reset-logo" class="btn btn-sm btn-outline">Reset ke Logo Default</button>
             </div>
           </div>
           <div class="form-group">
-            <label for="admin-new-pass">Password Admin Baru (Opsional)</label>
-            <input type="text" id="admin-new-pass" placeholder="Kosongkan jika tidak diubah" />
+            <label>Ubah Password Admin</label>
+            <input type="text" id="admin-new-pass" placeholder="Kosongkan jika tidak ingin mengubah" />
           </div>
-          <button type="button" id="btn-save-general" class="btn btn-red">Simpan Pengaturan</button>
+          <button id="btn-save-general" class="btn btn-primary">Simpan Pengaturan Umum</button>
         </div>
 
-        <!-- Tab 2: Kategori & Biaya Antar -->
+        <!-- TAB 2: KATEGORI & BIAYA ANTAR -->
         <div id="tab-categories" class="admin-tab-pane hidden">
-          <h4>Aktifkan / Nonaktifkan Kategori Layanan</h4>
-          <div id="admin-category-toggles" class="toggle-list mt-2"></div>
+          <h4>Status Aktif Kategori Layanan</h4>
+          <p class="text-muted mb-3">Nonaktifkan kategori jika layanan sedang penuh atau tidak tersedia sementara.</p>
+          <div id="admin-category-toggles" class="toggle-list"></div>
 
           <hr class="my-4" />
-          <h4>Biaya Tambahan Antar ke Tempat</h4>
-          <div class="form-row mt-2">
+          <h4>Pengaturan Biaya Tambahan Antar ke Tempat</h4>
+          <div class="form-row">
             <div class="form-group">
-              <label for="admin-car-delivery-fee">Biaya Antar Rental Mobil (Rp)</label>
+              <label>Biaya Antar Rental Mobil (Rp)</label>
               <input type="number" id="admin-car-delivery-fee" min="0" step="5000" />
             </div>
             <div class="form-group">
-              <label for="admin-bike-delivery-fee">Biaya Antar Rental Motor (Rp)</label>
+              <label>Biaya Antar Rental Motor (Rp)</label>
               <input type="number" id="admin-bike-delivery-fee" min="0" step="5000" />
             </div>
           </div>
-          <button type="button" id="btn-save-categories" class="btn btn-red">Simpan Kategori &amp; Biaya</button>
+          <button id="btn-save-categories" class="btn btn-primary">Simpan Pengaturan Kategori & Biaya</button>
         </div>
 
-        <!-- Tab 3: Edit Layanan -->
+        <!-- TAB 3: EDIT ITEM LAYANAN (FOTO, HARGA, DESKRIPSI) -->
         <div id="tab-items" class="admin-tab-pane hidden">
           <div class="admin-items-toolbar">
             <select id="admin-filter-cat">
@@ -318,50 +322,51 @@
               <option value="tour">Tour Travel</option>
               <option value="mobil">Rental Mobil</option>
               <option value="motor">Rental Motor</option>
-              <option value="antar_jemput">Antar Jemput Kantor / Anak Sekolah</option>
+              <option value="antar_jemput">Antar Jemput Kantor / Sekolah</option>
             </select>
-            <button type="button" id="btn-add-new-item" class="btn btn-red btn-sm"><i class="fa-solid fa-plus"></i> Tambah Layanan</button>
+            <button id="btn-add-new-item" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> Tambah Paket / Armada</button>
           </div>
 
+          <!-- Form Tambah / Edit Item -->
           <div id="item-editor-box" class="editor-box hidden">
             <h4 id="editor-box-title">Edit Layanan</h4>
             <input type="hidden" id="edit-item-id" />
-            <div class="form-row mt-2">
+            <div class="form-row">
               <div class="form-group">
-                <label for="edit-item-cat">Kategori</label>
+                <label>Kategori</label>
                 <select id="edit-item-cat">
                   <option value="tour">Tour Travel</option>
                   <option value="mobil">Rental Mobil</option>
                   <option value="motor">Rental Motor</option>
-                  <option value="antar_jemput">Antar Jemput Kantor / Anak Sekolah</option>
+                  <option value="antar_jemput">Antar Jemput Kantor / Sekolah</option>
                 </select>
               </div>
               <div class="form-group">
-                <label for="edit-item-name">Nama Layanan / Paket</label>
-                <input type="text" id="edit-item-name" />
+                <label>Nama Paket / Kendaraan</label>
+                <input type="text" id="edit-item-name" required />
               </div>
             </div>
             <div class="form-row">
               <div class="form-group">
-                <label for="edit-item-price">Harga (Rp)</label>
-                <input type="number" id="edit-item-price" />
+                <label>Harga (Rp)</label>
+                <input type="number" id="edit-item-price" required />
               </div>
               <div class="form-group">
-                <label for="edit-item-unit">Satuan (misal: / Hari, / Paket)</label>
-                <input type="text" id="edit-item-unit" />
+                <label>Satuan Harga (misal: / Hari, / Mobil, / Bulan)</label>
+                <input type="text" id="edit-item-unit" placeholder="/ Hari" required />
               </div>
             </div>
             <div class="form-group">
-              <label for="edit-item-desc">Deskripsi</label>
-              <textarea id="edit-item-desc" rows="2"></textarea>
+              <label>Deskripsi / Fasilitas</label>
+              <textarea id="edit-item-desc" rows="2" required></textarea>
             </div>
             <div class="form-group">
-              <label for="edit-item-file">Ubah / Upload Foto</label>
+              <label>Foto Layanan (Upload file gambar baru atau masukkan URL gambar)</label>
               <input type="file" id="edit-item-file" accept="image/*" class="mb-2" />
-              <input type="text" id="edit-item-img-url" placeholder="Atau tempel link URL gambar..." />
+              <input type="text" id="edit-item-img-url" placeholder="https://..." />
             </div>
             <div class="editor-actions">
-              <button type="button" id="btn-save-item" class="btn btn-red">Simpan Layanan</button>
+              <button type="button" id="btn-save-item" class="btn btn-primary">Simpan Item</button>
               <button type="button" id="btn-cancel-item" class="btn btn-outline">Batal</button>
             </div>
           </div>
@@ -369,16 +374,16 @@
           <div id="admin-items-list" class="admin-items-list"></div>
         </div>
 
-        <!-- Tab 4: Statistik & Ulasan -->
+        <!-- TAB 4: STATISTIK & KELOLA ULASAN -->
         <div id="tab-stats" class="admin-tab-pane hidden">
           <div class="stats-admin-box">
-            <p><strong>Total Pengunjung:</strong> <span id="admin-total-visits">0</span></p>
+            <p><strong>Total Pengunjung Tercatat:</strong> <span id="admin-total-visits">0</span></p>
             <p><strong>Pengunjung Hari Ini:</strong> <span id="admin-today-visits">0</span></p>
-            <button type="button" id="btn-reset-stats" class="btn btn-sm btn-outline mt-2">Reset Statistik</button>
+            <button id="btn-reset-stats" class="btn btn-sm btn-outline mt-2">Reset Penghitung Pengunjung</button>
           </div>
           <hr class="my-4" />
-          <h4>Kelola Penilaian Pengunjung</h4>
-          <div id="admin-reviews-list" class="admin-items-list mt-2"></div>
+          <h4>Moderasi Penilaian Pengunjung</h4>
+          <div id="admin-reviews-list" class="admin-items-list"></div>
         </div>
       </div>
     </div>
