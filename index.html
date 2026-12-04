@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gede Bali Trans - Tour Travel, Rental Mobil & Motor Bali</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+        <div class="container nav-container">
+            <a href="#" class="brand">
+                <img src="logo.png" alt="Logo Gede Bali Trans" class="brand-logo" onerror="this.style.display='none'">
+                <div class="brand-text">
+                    <span class="white-text">GEDE BALI</span> <span class="red-text">TRANS</span>
+                    <small>melangkah demi masa depan</small>
+                </div>
+            </a>
+            <nav class="nav-links" id="navLinks">
+                <a href="#home">Beranda</a>
+                <a href="#katalog">Layanan & Armada</a>
+                <a href="#keunggulan">Keunggulan</a>
+                <a href="#kontak">Kontak</a>
+                <button id="btnAdminNav" class="btn-admin-trigger" onclick="openLoginModal()">
+                    <i class="fas fa-user-shield"></i> Admin
+                </button>
+            </nav>
+            <div class="menu-toggle" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section id="home" class="hero">
+        <div class="hero-overlay"></div>
+        <div class="container hero-content">
+            <span class="badge-hero">SOLUSI PERJALANAN TERPERCAYA DI BALI</span>
+            <h1>Jelajahi Keindahan Bali Bersama <span class="red-text">Gede Bali Trans</span></h1>
+            <p>Layanan Paket Tour Wisata Eksklusif, Sewa Mobil Lepas Kunci / Dengan Sopir, serta Rental Motor Matic Terawat dengan Harga Transparan.</p>
+            <div class="hero-buttons">
+                <a href="#katalog" class="btn-primary"><i class="fas fa-car"></i> Lihat Armada & Paket</a>
+                <a href="https://wa.me/6281234567890?text=Halo%20Gede%20Bali%20Trans,%20saya%20ingin%20konsultasi%20perjalanan%20di%20Bali." target="_blank" class="btn-outline">
+                    <i class="fab fa-whatsapp"></i> Konsultasi Gratis
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- KATALOG LAYANAN -->
+    <section id="katalog" class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Pilihan <span class="red-text">Layanan & Armada</span></h2>
+                <p>Pilih paket wisata atau kendaraan sesuai kebutuhan perjalanan Anda di Pulau Dewata</p>
+            </div>
+
+            <!-- FILTER KATEGORI -->
+            <div class="filter-tabs">
+                <button class="filter-btn active" onclick="filterProducts('all', this)">Semua Layanan</button>
+                <button class="filter-btn" onclick="filterProducts('tour', this)"><i class="fas fa-map-marked-alt"></i> Paket Tour</button>
+                <button class="filter-btn" onclick="filterProducts('mobil', this)"><i class="fas fa-car-side"></i> Rental Mobil</button>
+                <button class="filter-btn" onclick="filterProducts('motor', this)"><i class="fas fa-motorcycle"></i> Rental Motor</button>
+            </div>
+
+            <!-- GRID PRODUK (Diisi otomatis oleh JavaScript) -->
+            <div class="product-grid" id="productGrid"></div>
+        </div>
+    </section>
+
+    <!-- KEUNGGULAN -->
+    <section id="keunggulan" class="section bg-dark-alt">
+        <div class="container">
+            <div class="section-header">
+                <h2>Mengapa Memilih <span class="red-text">Gede Bali Trans?</span></h2>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <i class="fas fa-shield-alt"></i>
+                    <h3>Armada Terawat & Bersih</h3>
+                    <p>Selalu melalui pengecekan rutin mesin, kebersihan interior, dan kelengkapan surat kendaraan.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-clock"></i>
+                    <h3>Layanan 24 Jam & Tepat Waktu</h3>
+                    <p>Antar-jemput Bandara Ngurah Rai, hotel, maupun pelabuhan sesuai jadwal kedatangan Anda.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-tags"></i>
+                    <h3>Harga Jujur Tanpa Biaya Tersembunyi</h3>
+                    <p>Tarif jelas sejak awal pemesanan dengan opsi paket hemat untuk harian maupun mingguan.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER & KONTAK -->
+    <footer id="kontak" class="footer">
+        <div class="container footer-grid">
+            <div>
+                <h3>GEDE BALI <span class="red-text">TRANS</span></h3>
+                <p class="tagline"><em>"melangkah demi masa depan"</em></p>
+                <p>Partner perjalanan terbaik untuk liburan keluarga, bisnis, dan petualangan solo Anda di seluruh wilayah Bali.</p>
+            </div>
+            <div>
+                <h4>Hubungi Kami</h4>
+                <p><i class="fas fa-map-marker-alt red-text"></i> Abiansemal / Badung, Bali - Indonesia</p>
+                <p><i class="fab fa-whatsapp red-text"></i> +62 812-3456-7890</p>
+                <p><i class="fas fa-envelope red-text"></i> info@gedebalitrans.com</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Gede Bali Trans. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- FLOATING WHATSAPP -->
+    <a href="https://wa.me/6281234567890?text=Halo%20Admin%20Gede%20Bali%20Trans,%20saya%20mau%20tanya%20info%20booking." class="float-wa" target="_blank" title="Chat WhatsApp">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <!-- ================= MODAL BOOKING WHATSAPP ================= -->
+    <div id="bookingModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('bookingModal')">&times;</span>
+            <h3>Form Pemesanan Cepat</h3>
+            <p id="bookingItemTitle" class="highlight-item"></p>
+            <form id="bookingForm" onsubmit="sendToWhatsApp(event)">
+                <input type="hidden" id="bookProductName">
+                <input type="hidden" id="bookProductPrice">
+                <input type="hidden" id="bookProductCategory">
+
+                <div class="form-group">
+                    <label>Nama Lengkap</label>
+                    <input type="text" id="custName" required placeholder="Masukkan nama Anda">
+                </div>
+                <div class="form-group">
+                    <label>Tanggal Mulai Sewa / Tour</label>
+                    <input type="date" id="custDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Durasi (Hari / Paket)</label>
+                    <input type="number" id="custDuration" min="1" value="1" required>
+                </div>
+                <div class="form-group">
+                    <label>Lokasi Penjemputan (Bandara / Hotel / Villa)</label>
+                    <input type="text" id="custPickup" required placeholder="Contoh: Bandara Ngurah Rai / Hotel Kuta">
+                </div>
+                <div class="form-group">
+                    <label>Catatan Tambahan (Opsional)</label>
+                    <textarea id="custNotes" rows="2" placeholder="Lepas kunci / dengan sopir / butuh helm 2, dll."></textarea>
+                </div>
+                <button type="submit" class="btn-wa-submit">
+                    <i class="fab fa-whatsapp"></i> Kirim Pesanan ke WhatsApp
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL LOGIN ADMIN ================= -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content modal-sm">
+            <span class="close-modal" onclick="closeModal('loginModal')">&times;</span>
+            <div class="text-center">
+                <i class="fas fa-lock fa-2x red-text"></i>
+                <h3>Login Admin</h3>
+                <p class="small-muted">Masuk untuk mengelola katalog layanan</p>
+            </div>
+            <form onsubmit="handleAdminLogin(event)">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="adminUser" required placeholder="admin">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="adminPass" required placeholder="••••••">
+                </div>
+                <p id="loginError" class="error-msg"></p>
+                <button type="submit" class="btn-primary w-100">Masuk Dashboard</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= DASHBOARD ADMIN MODAL ================= -->
+    <div id="adminDashboardModal" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="admin-header">
+                <h3><i class="fas fa-cogs red-text"></i> Panel Manajemen Produk - Gede Bali Trans</h3>
+                <div>
+                    <button class="btn-danger-sm" onclick="logoutAdmin()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                    <span class="close-modal static-close" onclick="closeModal('adminDashboardModal')">&times;</span>
+                </div>
+            </div>
+
+            <!-- Form Tambah / Edit Produk -->
+            <form id="productForm" class="admin-form" onsubmit="saveProduct(event)">
+                <h4 id="formTitle">Tambah Layanan / Armada Baru</h4>
+                <input type="hidden" id="prodId">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nama Produk / Armada</label>
+                        <input type="text" id="prodName" required placeholder="Contoh: Toyota Avanza Veloz / Nusa Penida Tour">
+                    </div>
+                    <div class="form-group">
+                        <label>Kategori</label>
+                        <select id="prodCategory" required>
+                            <option value="tour">Paket Tour</option>
+                            <option value="mobil">Rental Mobil</option>
+                            <option value="motor">Rental Motor</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Harga (Rp)</label>
+                        <input type="number" id="prodPrice" required placeholder="Contoh: 350000">
+                    </div>
+                    <div class="form-group">
+                        <label>Satuan Harga</label>
+                        <input type="text" id="prodUnit" required placeholder="Contoh: / 24 Jam atau / Pax">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>URL Gambar (Link Foto atau Upload File di bawah)</label>
+                    <input type="text" id="prodImage" placeholder="https://contoh.com/gambar.jpg">
+                    <input type="file" id="prodImageFile" accept="image/*" onchange="previewUploadImage(event)" style="margin-top: 8px;">
+                </div>
+
+                <div class="form-group">
+                    <label>Deskripsi & Fasilitas</label>
+                    <textarea id="prodDesc" rows="2" required placeholder="Contoh: Transmisi Matic, Tahun 2024, Kapasitas 7 Penumpang, Termasuk Asuransi"></textarea>
+                </div>
+
+                <div class="admin-form-actions">
+                    <button type="submit" class="btn-primary" id="btnSaveProd"><i class="fas fa-save"></i> Simpan Produk</button>
+                    <button type="button" class="btn-outline" id="btnCancelEdit" style="display:none;" onclick="resetProductForm()">Batal Edit</button>
+                </div>
+            </form>
+
+            <hr class="divider">
+
+            <!-- Tabel Daftar Produk Admin -->
+            <h4>Daftar Produk Aktif</h4>
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Foto</th>
+                            <th>Nama Layanan</th>
+                            <th>Kategori</th>
+                            <th>Harga</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminProductTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
