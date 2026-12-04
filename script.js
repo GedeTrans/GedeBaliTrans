@@ -3,7 +3,7 @@ const SESSION_ADMIN_KEY = 'gede_bali_admin_auth';
 
 const defaultData = {
   settings: {
-    whatsapp: '6281234567890',
+    whatsapp: '6287830373084',
     tagline: 'Melangkah Demi Masa Depan',
     logo: 'logo.png',
     adminPin: '1234',
