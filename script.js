@@ -6,7 +6,7 @@ const defaultData = {
     whatsapp: '6287830373084',
     tagline: 'Melangkah Demi Masa Depan',
     logo: 'logo.png',
-    adminPin: '1234',
+    adminPin: 'Ari1234',
     carDeliveryFee: 50000,
     motoDeliveryFee: 50000,
     visitorsTotal: 12480,
