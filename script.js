@@ -560,4 +560,960 @@ function appendAiMessage(text, sender = 'bot', recommendations = [], waEscalatio
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'ai-wa-btn-item';
-   
+      btn.innerHTML = `
+        <span><i class="fa-brands fa-whatsapp"></i> Chat ${adm.name}</span>
+        <small>${adm.role || 'Aktif'}</small>
+      `;
+      btn.addEventListener('click', () => {
+        const msg = buildWhatsAppQuestionMessage(waEscalationQuestion);
+        triggerWhatsAppChat(msg, adm.number);
+      });
+      waWrap.appendChild(btn);
+    });
+
+    div.appendChild(waWrap);
+  }
+
+  msgBox.appendChild(div);
+  msgBox.scrollTop = msgBox.scrollHeight;
+}
+
+function getGbtVisitorSessionId() {
+  try {
+    let vid = localStorage.getItem('gbt_ai_visitor_id');
+    if (!vid) {
+      vid = 'visitor_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      localStorage.setItem('gbt_ai_visitor_id', vid);
+    }
+    return vid;
+  } catch (e) {
+    return 'visitor_session';
+  }
+}
+
+function getResolvedSupabaseUrlAndKey() {
+  const cfg = window.GEDE_BALI_SUPABASE_CONFIG || window.GEDE_BALI_SUPA_CONFIG || {};
+  const url = String(cfg.url || 'https://pwzlakcwhpqfqpvuotp.supabase.co').replace(/\/$/, '');
+  const key = String(cfg.anonKey || '');
+  return { url, key };
+}
+
+function findMatchingCatalogItems(promptText) {
+  const q = String(promptText || '').toLowerCase();
+  const items = Array.isArray(appData.items) ? appData.items : [];
+  if (items.length === 0) return [];
+
+  let targetCat = null;
+  if (/\b(tour|ubud|kintamani|penida|wisata|liburan|uluwatu|melasti|trip)\b/i.test(q)) {
+    targetCat = 'tour';
+  } else if (/\b(mobil|avanza|innova|brio|xpander|keluarga|car)\b/i.test(q)) {
+    targetCat = 'car';
+  } else if (/\b(motor|nmax|pcx|beat|scoopy|matic|bike|motorbike)\b/i.test(q)) {
+    targetCat = 'motor';
+  } else if (/\b(sekolah|kantor|jemput|shuttle|rutin|bandara|airport)\b/i.test(q)) {
+    targetCat = 'shuttle';
+  }
+
+  const keywordMatches = items.filter(it =>
+    it && (
+      String(it.name || '').toLowerCase().includes(q) ||
+      String(it.desc || '').toLowerCase().includes(q)
+    )
+  );
+
+  const matches = targetCat
+    ? items.filter(it => it && it.category === targetCat)
+    : keywordMatches;
+
+  return matches.slice(0, 3);
+}
+
+function buildSmartLocalAiFallback(promptText, recommendations) {
+  const q = String(promptText || '').toLowerCase();
+  const sampleInfo = (recommendations && recommendations.length > 0)
+    ? recommendations.map(it => {
+        const harga = it.category === 'tour'
+          ? `${formatRupiah(it.price || 0)}/paket`
+          : `mulai ${formatRupiah(it.priceMonth || it.priceDay || 0)}/bln`;
+        return `• ${it.name} (${harga})`;
+      }).join('\n')
+    : '';
+
+  if (/\b(dados|ring|siki|bli|tiang|napi|kija)\b/i.test(q)) {
+    return 'Suksma sampun mataken ring GEDE BALI Trans! Layanan antar jemput, sewa mobil/motor, miwah paket tour ring Bali prasida kaatur. Yening kayun pastika jadwal utawi harga langsung, titiang sampun nyiapang tombol chat Admin WhatsApp ring sor niki:\n' + sampleInfo;
+  }
+
+  if (/\b(hello|hi|can i|price|car|motor|bike|tour|shuttle|airport|bali)\b/i.test(q) && !/\b(sewa|mobil|motor|tour|antar|jemput|harga)\b/i.test(q)) {
+    return 'Hello! Welcome to GEDE BALI Trans. We provide Bali tour packages, car & motorbike rentals (hourly to monthly), and airport/office/school shuttle services. You can check our recommendations below or chat directly with our WhatsApp admin:\n' + sampleInfo;
+  }
+
+  if (sampleInfo) {
+    return 'Berikut informasi layanan GEDE BALI Trans yang paling sesuai dengan kebutuhan Anda:\n' + sampleInfo + '\n\nUntuk cek ketersediaan tanggal, nego, atau detail rute, silakan klik detail layanan atau hubungi Admin WhatsApp kami di bawah ini:';
+  }
+
+  return 'Terima kasih atas pertanyaan Anda! Layanan GEDE BALI Trans mencakup Paket Tour Wisata, Rental Mobil, Rental Motor, serta Antar Jemput Kantor/Sekolah/Bandara di Bali. Silakan hubungi Admin WhatsApp kami di bawah ini agar pertanyaan Anda dibantu langsung:';
+}
+
+function createAiTypingIndicator() {
+  const msgBox = document.getElementById('ai-chat-messages');
+  if (!msgBox) return null;
+  const typingEl = document.createElement('div');
+  typingEl.className = 'ai-msg ai-msg-bot ai-typing-indicator';
+  typingEl.innerHTML = '<p>Asisten AI sedang mengetik...</p>';
+  msgBox.appendChild(typingEl);
+  msgBox.scrollTop = msgBox.scrollHeight;
+  return typingEl;
+}
+
+async function handleAiConciergePrompt(rawPrompt) {
+  const promptText = String(rawPrompt || '').trim();
+  if (!promptText) return;
+
+  setAiDrawerState(true);
+  appendAiMessage(promptText, 'user');
+  gbtAiConversationHistory.push({ role: 'pengunjung', text: promptText });
+
+  const { url, key } = getResolvedSupabaseUrlAndKey();
+  const typingEl = createAiTypingIndicator();
+  const recommendations = findMatchingCatalogItems(promptText);
+
+  try {
+    if (!url || !key) {
+      throw new Error('Konfigurasi Supabase belum lengkap');
+    }
+
+    const endpoint = `${url}/functions/v1/${AI_EDGE_FUNCTION_NAME}`;
+    const headers = {
+      'Content-Type': 'application/json',
+      'apikey': key,
+      'Authorization': `Bearer ${key}`
+    };
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 12000);
+
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers,
+      signal: controller.signal,
+      body: JSON.stringify({
+        message: promptText,
+        visitorId: getGbtVisitorSessionId(),
+        history: gbtAiConversationHistory.slice(-6)
+      })
+    });
+
+    clearTimeout(timeoutId);
+
+    const rawBody = await response.text();
+    let data = {};
+    try {
+      data = rawBody ? JSON.parse(rawBody) : {};
+    } catch (parseErr) {
+      throw new Error('Format respons AI bukan JSON');
+    }
+
+    if (typingEl && typingEl.parentNode) {
+      typingEl.parentNode.removeChild(typingEl);
+    }
+
+    const aiReplyText = data.reply || data.response || data.message || data.answer || '';
+    if (!response.ok || !aiReplyText) {
+      throw new Error(data.error || `HTTP ${response.status}`);
+    }
+
+    gbtAiConversationHistory.push({ role: 'asisten_ai', text: aiReplyText });
+    appendAiMessage(aiReplyText, 'bot', recommendations, promptText);
+  } catch (err) {
+    console.warn('Fallback Asisten AI aktif:', err);
+    if (typingEl && typingEl.parentNode) {
+      typingEl.parentNode.removeChild(typingEl);
+    }
+
+    const fallbackReply = buildSmartLocalAiFallback(promptText, recommendations);
+    gbtAiConversationHistory.push({ role: 'asisten_ai', text: fallbackReply });
+    appendAiMessage(fallbackReply, 'bot', recommendations, promptText);
+  }
+}
+
+function bootstrapApp() {
+  const isAdminPage = document.body && document.body.classList.contains('admin-page-body');
+  if (isAdminPage) {
+    initAdminStandalonePage();
+  } else {
+    initVisitorPage();
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootstrapApp);
+} else {
+  bootstrapApp();
+}
+
+function initVisitorPage() {
+  try { incrementVisitorStats(); } catch (e) { console.error(e); }
+  try { applyVisitorBranding(); } catch (e) { console.error(e); }
+  try { renderDropdownCategories(); } catch (e) { console.error(e); }
+  try { renderServices('all'); } catch (e) { console.error(e); }
+  try { renderPortfolios(); } catch (e) { console.error(e); }
+  try { renderGalleryShowcase(); } catch (e) { console.error(e); }
+  try { renderReviews(); } catch (e) { console.error(e); }
+  try { setupVisitorListeners(); } catch (e) { console.error(e); }
+  try { setupAiConciergeWidget(); } catch (e) { console.error(e); }
+
+  syncFromSupabaseIfConfigured().then((synced) => {
+    if (synced) {
+      try { applyVisitorBranding(); } catch (e) {}
+      try { renderDropdownCategories(); } catch (e) {}
+      try { renderServices(activeFilter); } catch (e) {}
+      try { renderPortfolios(); } catch (e) {}
+      try { renderGalleryShowcase(); } catch (e) {}
+      try { renderReviews(); } catch (e) {}
+    }
+  }).catch(() => {});
+}
+
+function incrementVisitorStats() {
+  const visitKey = 'gede_bali_counted_session';
+  let total = Number(appData.settings.visitorsTotal || 12480);
+  let today = Number(appData.settings.visitorsToday || 148);
+  try {
+    if (!sessionStorage.getItem(visitKey)) {
+      total += 1;
+      today += 1;
+      sessionStorage.setItem(visitKey, '1');
+    }
+  } catch (e) {}
+  const elVis = document.getElementById('stat-visitors');
+  const elTod = document.getElementById('stat-today');
+  if (elVis) elVis.textContent = total.toLocaleString('id-ID');
+  if (elTod) elTod.textContent = today.toLocaleString('id-ID');
+}
+
+function applyVisitorBranding() {
+  const logoSrc = appData.settings.logo || 'logo.png';
+  const tagline = appData.settings.tagline || 'Melangkah Demi Masa Depan';
+
+  const siteLogo = document.getElementById('site-logo');
+  const footerLogo = document.getElementById('footer-logo');
+  if (siteLogo) siteLogo.src = logoSrc;
+  if (footerLogo) footerLogo.src = logoSrc;
+
+  const heroTag = document.getElementById('hero-tagline-text');
+  const footerTag = document.getElementById('footer-tagline');
+  if (heroTag) heroTag.textContent = tagline;
+  if (footerTag) footerTag.textContent = tagline;
+
+  const footerWaList = document.getElementById('footer-wa-list');
+  if (footerWaList) {
+    const activeAdmins = getActiveWhatsAppAdmins();
+    footerWaList.innerHTML = activeAdmins.map(adm => `
+      <p><i class="fa-brands fa-whatsapp"></i> <span>${formatDisplayPhone(adm.number)} (${adm.name})</span></p>
+    `).join('');
+  }
+}
+
+function renderDropdownCategories() {
+  const navList = document.getElementById('nav-category-list');
+  if (!navList) return;
+  navList.innerHTML = '';
+
+  const allLi = document.createElement('li');
+  allLi.innerHTML = `<a href="#produk-layanan" data-cat="all"><i class="fa-solid fa-border-all"></i> Semua Produk &amp; Layanan</a>`;
+  const allLink = allLi.querySelector('a');
+  if (allLink) {
+    allLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      filterByCategory('all');
+      const dd = document.getElementById('service-dropdown');
+      if (dd) dd.classList.remove('open');
+    });
+  }
+  navList.appendChild(allLi);
+
+  Object.values(appData.categories || {}).forEach(cat => {
+    if (!cat || cat.active === false) return;
+
+    const li = document.createElement('li');
+    li.innerHTML = `<a href="#produk-layanan" data-cat="${cat.id}"><i class="fa-solid ${cat.icon || 'fa-layer-group'}"></i> ${cat.name}</a>`;
+    const link = li.querySelector('a');
+    if (link) {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        filterByCategory(cat.id);
+        const dd = document.getElementById('service-dropdown');
+        if (dd) dd.classList.remove('open');
+      });
+    }
+    navList.appendChild(li);
+  });
+}
+
+function filterByCategory(catId) {
+  activeFilter = catId;
+  syncCatalogFilterUI();
+  const heading = document.getElementById('active-category-heading');
+  const catObj = appData.categories && appData.categories[catId];
+  if (heading) {
+    heading.textContent = (catId === 'all' || !catObj)
+      ? 'Semua Produk & Layanan GEDE BALI Trans'
+      : catObj.name;
+  }
+
+  renderServices(catId);
+  const section = document.getElementById('produk-layanan');
+  if (section) section.scrollIntoView({ behavior: 'smooth' });
+}
+
+function renderServices(filterCat = 'all') {
+  const grid = document.getElementById('services-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  const items = Array.isArray(appData.items) ? appData.items : [];
+  const kw = (searchKeyword || '').trim().toLowerCase();
+  const visibleItems = items
+    .filter(item => {
+      if (!item) return false;
+      const catObj = appData.categories && appData.categories[item.category];
+      if (catObj && catObj.active === false) return false;
+      const catMatch = filterCat === 'all' || item.category === filterCat;
+      if (!catMatch) return false;
+      if (!kw) return true;
+      const hay = `${item.name || ''} ${item.desc || ''} ${catObj ? catObj.name : ''}`.toLowerCase();
+      return hay.includes(kw);
+    })
+    .sort((a, b) => {
+      if (sortMode === 'price-asc') return getComparablePrice(a) - getComparablePrice(b);
+      if (sortMode === 'price-desc') return getComparablePrice(b) - getComparablePrice(a);
+      return 0;
+    });
+
+  if (visibleItems.length === 0) {
+    grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:#94a3b8;">Belum ada layanan aktif pada kategori ini.</p>`;
+    return;
+  }
+
+  visibleItems.forEach(item => {
+    const catObj = (appData.categories && appData.categories[item.category]) || {
+      name: item.category || 'Layanan',
+      icon: 'fa-layer-group'
+    };
+    const isTour = item.category === 'tour';
+    const displayPrice = isTour ? (item.price || 0) : (item.priceMonth || item.priceDay || item.price || 0);
+    const priceLabel = isTour ? `Paket Tour (${item.durationLabel || 'Paket'})` : 'Mulai Paket Bulanan';
+    const priceSuffix = isTour ? '/ paket' : '/ bulan';
+    const photos = (Array.isArray(item.images) && item.images.length > 0)
+      ? item.images
+      : (item.image ? [item.image] : ['logo.png']);
+
+    let deliveryBadge = '';
+    if (item.category === 'car') {
+      deliveryBadge = `<span class="card-delivery-tag"><i class="fa-solid fa-truck-fast"></i> Antar +${formatRupiah(appData.settings.carDeliveryFee || 50000)}</span>`;
+    } else if (item.category === 'motor') {
+      deliveryBadge = `<span class="card-delivery-tag"><i class="fa-solid fa-truck-fast"></i> Antar +${formatRupiah(appData.settings.motoDeliveryFee || 35000)}</span>`;
+    } else if (item.category === 'shuttle') {
+      deliveryBadge = `<span class="card-delivery-tag"><i class="fa-solid fa-map-pin"></i> Pilih Titik Maps</span>`;
+    }
+
+    const photoCountBadge = photos.length > 1
+      ? `<span class="card-photo-count"><i class="fa-solid fa-images"></i> ${photos.length} Foto</span>`
+      : '';
+
+    const miniThumbsHtml = photos.length > 1
+      ? `<div class="card-mini-thumbs">
+          ${photos.map((src, idx) => `<img src="${src}" class="${idx === 0 ? 'active' : ''}" data-idx="${idx}" alt="Foto ${idx + 1}" />`).join('')}
+        </div>`
+      : '';
+
+    const card = document.createElement('div');
+    card.className = 'service-card';
+    card.innerHTML = `
+      <div class="card-img-wrap">
+        <img class="card-main-img" src="${photos[0]}" alt="${item.name || 'Layanan'}" />
+        <span class="card-badge"><i class="fa-solid ${catObj.icon}"></i> ${catObj.name}</span>
+        ${photoCountBadge}
+        ${deliveryBadge}
+      </div>
+      ${miniThumbsHtml}
+      <div class="card-body">
+        <h3>${item.name || 'Layanan GEDE BALI Trans'}</h3>
+        <p>${item.desc || ''}</p>
+        <div class="card-price-box">
+          <span class="price-label">${priceLabel}</span>
+          <div class="price-value">${formatRupiah(displayPrice)} <small>${priceSuffix}</small></div>
+        </div>
+        <button type="button" class="btn btn-primary full-width btn-book-item" data-id="${item.id || ''}">
+          <i class="fa-brands fa-whatsapp"></i> ${isTour ? 'Pesan Paket Tour' : 'Hitung Tarif & Pesan'}
+        </button>
+      </div>
+    `;
+
+    const mainImgEl = card.querySelector('.card-main-img');
+    card.querySelectorAll('.card-mini-thumbs img').forEach(thumb => {
+      thumb.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (mainImgEl) mainImgEl.src = thumb.src;
+        card.querySelectorAll('.card-mini-thumbs img').forEach(t => t.classList.remove('active'));
+        thumb.classList.add('active');
+      });
+    });
+
+    const imgWrap = card.querySelector('.card-img-wrap');
+    if (imgWrap) imgWrap.addEventListener('click', () => openBookingModal(item));
+    const bookBtn = card.querySelector('.btn-book-item');
+    if (bookBtn) bookBtn.addEventListener('click', () => openBookingModal(item));
+    grid.appendChild(card);
+  });
+}
+
+function renderPortfolios() {
+  const grid = document.getElementById('portfolio-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  const list = Array.isArray(appData.portfolios) ? appData.portfolios : [];
+  if (list.length === 0) {
+    grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:#94a3b8;">Belum ada dokumentasi portofolio yang ditambahkan.</p>`;
+    return;
+  }
+
+  list.forEach(pf => {
+    if (!pf) return;
+    const photos = (Array.isArray(pf.images) && pf.images.length > 0)
+      ? pf.images
+      : ['https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=900&q=85'];
+
+    const thumbsHtml = photos.length > 1
+      ? `<div class="portfolio-thumbs">
+          ${photos.map((src, idx) => `<img src="${src}" class="${idx === 0 ? 'active' : ''}" alt="Dokumentasi ${idx + 1}" />`).join('')}
+        </div>`
+      : '';
+
+    const card = document.createElement('article');
+    card.className = 'portfolio-card';
+    card.innerHTML = `
+      <div class="portfolio-media-wrap">
+        <img class="pf-main-img" src="${photos[0]}" alt="${pf.title}" />
+        <span class="portfolio-cat-pill">${pf.category || 'Dokumentasi Layanan'}</span>
+        ${pf.date ? `<span class="portfolio-date-pill"><i class="fa-regular fa-calendar"></i> ${pf.date}</span>` : ''}
+      </div>
+      <div class="portfolio-body">
+        <div class="portfolio-meta">
+          ${pf.location ? `<span><i class="fa-solid fa-location-dot"></i> ${pf.location}</span>` : ''}
+          ${pf.clientName ? `<span><i class="fa-solid fa-user-check"></i> ${pf.clientName}</span>` : ''}
+        </div>
+        <h3>${pf.title}</h3>
+        <p>${pf.desc || ''}</p>
+        ${thumbsHtml}
+      </div>
+    `;
+
+    const mainImg = card.querySelector('.pf-main-img');
+    card.querySelectorAll('.portfolio-thumbs img').forEach(thumb => {
+      thumb.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (mainImg) mainImg.src = thumb.src;
+        card.querySelectorAll('.portfolio-thumbs img').forEach(t => t.classList.remove('active'));
+        thumb.classList.add('active');
+      });
+    });
+
+    const mediaWrap = card.querySelector('.portfolio-media-wrap');
+    if (mediaWrap) {
+      mediaWrap.addEventListener('click', () => {
+        openLightbox({
+          src: mainImg ? mainImg.src : photos[0],
+          catName: pf.category || 'Portofolio Layanan',
+          title: pf.title,
+          desc: pf.desc || ''
+        });
+      });
+    }
+
+    grid.appendChild(card);
+  });
+}
+
+let galleryAllPhotos = [];
+let gallerySlotOffsets = [];
+let galleryAutoplayTimer = null;
+let galleryIsPlaying = true;
+let galleryIsHovered = false;
+let galleryTickIndex = 0;
+
+function collectAllGalleryPhotos() {
+  const list = [];
+  (appData.items || []).forEach(item => {
+    if (!item) return;
+    const catObj = appData.categories && appData.categories[item.category];
+    if (catObj && catObj.active === false) return;
+    const catName = catObj ? catObj.name : item.category;
+    const imgs = Array.isArray(item.images) ? item.images : [];
+    imgs.forEach((src, i) => {
+      list.push({
+        src,
+        title: `${item.name}${imgs.length > 1 ? ' (Foto ' + (i + 1) + ')' : ''}`,
+        catName,
+        desc: item.desc || ''
+      });
+    });
+  });
+  return list;
+}
+
+function updateSingleGalleryTile(tileEl, photo, slotIndex, animate = false) {
+  if (!tileEl || !photo) return;
+  const imgEl = tileEl.querySelector('img');
+  const catEl = tileEl.querySelector('.gallery-tile-cat');
+  const titleEl = tileEl.querySelector('.gallery-tile-title');
+  const badgeEl = tileEl.querySelector('.gallery-live-badge');
+
+  if (animate) {
+    tileEl.classList.remove('slide-swap');
+    void tileEl.offsetWidth;
+    tileEl.classList.add('slide-swap');
+  }
+
+  if (imgEl) {
+    imgEl.src = photo.src;
+    imgEl.alt = photo.title;
+  }
+  if (catEl) catEl.textContent = photo.catName;
+  if (titleEl) titleEl.textContent = photo.title;
+  if (badgeEl) badgeEl.textContent = `Slot #${slotIndex + 1}`;
+
+  tileEl.onclick = () => openLightbox(photo);
+}
+
+function renderGalleryShowcase() {
+  const galleryGrid = document.getElementById('gallery-showcase-grid');
+  if (!galleryGrid) return;
+
+  galleryAllPhotos = collectAllGalleryPhotos();
+  if (galleryAllPhotos.length === 0) {
+    galleryGrid.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:#94a3b8;">Belum ada foto galeri aktif.</p>`;
+    return;
+  }
+
+  const slotCount = Math.min(8, galleryAllPhotos.length);
+  if (gallerySlotOffsets.length !== slotCount) {
+    gallerySlotOffsets = Array.from({ length: slotCount }, (_, idx) => idx % galleryAllPhotos.length);
+  }
+
+  galleryGrid.innerHTML = '';
+  for (let i = 0; i < slotCount; i++) {
+    const photoIdx = gallerySlotOffsets[i] % galleryAllPhotos.length;
+    const photo = galleryAllPhotos[photoIdx];
+
+    const tile = document.createElement('div');
+    tile.className = 'gallery-tile';
+    tile.dataset.slot = String(i);
+    tile.innerHTML = `
+      <img src="${photo.src}" alt="${photo.title}" />
+      <span class="gallery-live-badge">Slot #${i + 1}</span>
+      <span class="gallery-zoom-icon"><i class="fa-solid fa-magnifying-glass-plus"></i></span>
+      <div class="gallery-tile-overlay">
+        <span class="gallery-tile-cat">${photo.catName}</span>
+        <div class="gallery-tile-title">${photo.title}</div>
+      </div>
+    `;
+    tile.addEventListener('click', () => openLightbox(photo));
+    tile.addEventListener('mouseenter', () => { galleryIsHovered = true; });
+    tile.addEventListener('mouseleave', () => { galleryIsHovered = false; });
+    galleryGrid.appendChild(tile);
+  }
+
+  startGalleryAutoplay();
+}
+
+function rotateNextGallerySlot() {
+  if (!galleryIsPlaying || galleryIsHovered || galleryAllPhotos.length <= 1) return;
+  const galleryGrid = document.getElementById('gallery-showcase-grid');
+  if (!galleryGrid) return;
+
+  const tiles = galleryGrid.querySelectorAll('.gallery-tile');
+  if (!tiles.length) return;
+
+  const activeSlot = galleryTickIndex % tiles.length;
+  gallerySlotOffsets[activeSlot] = (gallerySlotOffsets[activeSlot] + 1) % galleryAllPhotos.length;
+  const nextPhoto = galleryAllPhotos[gallerySlotOffsets[activeSlot]];
+
+  updateSingleGalleryTile(tiles[activeSlot], nextPhoto, activeSlot, true);
+  galleryTickIndex = (galleryTickIndex + 1) % tiles.length;
+}
+
+function startGalleryAutoplay() {
+  if (galleryAutoplayTimer) {
+    clearInterval(galleryAutoplayTimer);
+  }
+  galleryAutoplayTimer = setInterval(rotateNextGallerySlot, 1800);
+}
+
+function shuffleGalleryPhotos() {
+  if (galleryAllPhotos.length <= 1) return;
+  for (let i = galleryAllPhotos.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [galleryAllPhotos[i], galleryAllPhotos[j]] = [galleryAllPhotos[j], galleryAllPhotos[i]];
+  }
+  const galleryGrid = document.getElementById('gallery-showcase-grid');
+  if (!galleryGrid) return;
+  const tiles = galleryGrid.querySelectorAll('.gallery-tile');
+  tiles.forEach((tile, idx) => {
+    gallerySlotOffsets[idx] = idx % galleryAllPhotos.length;
+    updateSingleGalleryTile(tile, galleryAllPhotos[gallerySlotOffsets[idx]], idx, true);
+  });
+}
+
+function openLightbox(photo) {
+  const lbImg = document.getElementById('lightbox-img');
+  const lbCat = document.getElementById('lightbox-cat');
+  const lbTitle = document.getElementById('lightbox-title');
+  const descEl = document.getElementById('lightbox-desc');
+  const lbModal = document.getElementById('gallery-lightbox');
+  if (lbImg) lbImg.src = photo.src;
+  if (lbCat) lbCat.textContent = photo.catName;
+  if (lbTitle) lbTitle.textContent = photo.title;
+  if (descEl) descEl.textContent = photo.desc || '';
+  if (lbModal) lbModal.classList.add('open');
+}
+
+function showAboutSection(shouldScroll = true) {
+  const aboutEl = document.getElementById('tentang-kami');
+  if (!aboutEl) return;
+  aboutEl.style.display = 'block';
+  if (shouldScroll) {
+    aboutEl.scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
+function hideAboutSection() {
+  const aboutEl = document.getElementById('tentang-kami');
+  if (aboutEl) aboutEl.style.display = 'none';
+}
+
+function updateModalGallery() {
+  if (!modalPhotos.length) return;
+  const modalImg = document.getElementById('modal-item-img');
+  const counterEl = document.getElementById('modal-img-counter');
+  if (modalImg) modalImg.src = modalPhotos[modalPhotoIndex];
+  if (counterEl) counterEl.textContent = `${modalPhotoIndex + 1} / ${modalPhotos.length}`;
+
+  const prevBtn = document.getElementById('modal-prev-img');
+  const nextBtn = document.getElementById('modal-next-img');
+  if (prevBtn) prevBtn.style.display = modalPhotos.length > 1 ? 'flex' : 'none';
+  if (nextBtn) nextBtn.style.display = modalPhotos.length > 1 ? 'flex' : 'none';
+
+  const thumbsWrap = document.getElementById('modal-thumbs-list');
+  if (thumbsWrap) {
+    thumbsWrap.innerHTML = '';
+    if (modalPhotos.length > 1) {
+      modalPhotos.forEach((src, idx) => {
+        const img = document.createElement('img');
+        img.src = src;
+        if (idx === modalPhotoIndex) img.classList.add('active');
+        img.addEventListener('click', () => {
+          modalPhotoIndex = idx;
+          updateModalGallery();
+        });
+        thumbsWrap.appendChild(img);
+      });
+    }
+  }
+}
+
+function openBookingModal(item) {
+  if (!item) return;
+  selectedItem = item;
+  modalPhotos = (Array.isArray(item.images) && item.images.length > 0) ? item.images : ['logo.png'];
+  modalPhotoIndex = 0;
+
+  const catObj = (appData.categories && appData.categories[item.category]) || { name: item.category };
+  const catLabelEl = document.getElementById('modal-category-label');
+  const titleEl = document.getElementById('modal-item-title');
+  const descEl = document.getElementById('modal-item-desc');
+  if (catLabelEl) catLabelEl.textContent = catObj.name;
+  if (titleEl) titleEl.textContent = item.name;
+  if (descEl) descEl.textContent = item.desc;
+  updateModalGallery();
+
+  const isTour = item.category === 'tour';
+  const isRental = item.category === 'car' || item.category === 'motor';
+  const isShuttle = item.category === 'shuttle';
+
+  const durSec = document.getElementById('duration-section');
+  const tourSec = document.getElementById('tour-section');
+  const delivSec = document.getElementById('delivery-section');
+  const mapSec = document.getElementById('shuttle-map-section');
+  if (durSec) durSec.style.display = isTour ? 'none' : 'block';
+  if (tourSec) tourSec.style.display = isTour ? 'block' : 'none';
+  if (delivSec) delivSec.style.display = isRental ? 'block' : 'none';
+  if (mapSec) mapSec.style.display = isShuttle ? 'block' : 'none';
+
+  const bookDeliv = document.getElementById('book-delivery');
+  const delivWrap = document.getElementById('delivery-address-wrap');
+  if (bookDeliv) bookDeliv.checked = false;
+  if (delivWrap) delivWrap.style.display = 'none';
+
+  if (isRental) {
+    const fee = item.category === 'car' ? appData.settings.carDeliveryFee : appData.settings.motoDeliveryFee;
+    const feeLbl = document.getElementById('delivery-fee-label');
+    if (feeLbl) feeLbl.textContent = formatRupiah(fee);
+  }
+
+  const activeAdmins = getActiveWhatsAppAdmins();
+  const adminSelectWrap = document.getElementById('booking-admin-select-wrap');
+  const adminSelectEl = document.getElementById('booking-admin-select');
+  if (adminSelectWrap && adminSelectEl) {
+    if (activeAdmins.length > 1) {
+      adminSelectWrap.style.display = 'block';
+      adminSelectEl.innerHTML = activeAdmins.map(adm =>
+        `<option value="${cleanWaNumber(adm.number)}">${adm.name} (${formatDisplayPhone(adm.number)})</option>`
+      ).join('');
+    } else {
+      adminSelectWrap.style.display = 'none';
+      adminSelectEl.innerHTML = activeAdmins.length === 1
+        ? `<option value="${cleanWaNumber(activeAdmins[0].number)}">${adm.name}</option>`
+        : '';
+    }
+  }
+
+  const now = new Date();
+  now.setMinutes(0, 0, 0);
+  const start = new Date(now.getTime() + 24 * 3600 * 1000);
+  const end = new Date(start.getTime() + 24 * 3600 * 1000);
+
+  const startEl = document.getElementById('book-start');
+  const endEl = document.getElementById('book-end');
+  const tourDateEl = document.getElementById('tour-date');
+  if (startEl) startEl.value = toLocalInputString(start);
+  if (endEl) endEl.value = toLocalInputString(end);
+  if (tourDateEl) tourDateEl.value = start.toISOString().split('T')[0];
+
+  const bModal = document.getElementById('booking-modal');
+  if (bModal) bModal.classList.add('open');
+  if (isShuttle) setTimeout(initShuttleMap, 200);
+  calculateBookingPrice();
+}
+
+function toLocalInputString(date) {
+  const pad = n => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function calculateBookingPrice() {
+  if (!selectedItem) return { baseTotal: 0, deliveryTotal: 0, grandTotal: 0 };
+  const isTour = selectedItem.category === 'tour';
+  let baseTotal = 0;
+  let deliveryTotal = 0;
+
+  if (isTour) {
+    const paxEl = document.getElementById('tour-pax');
+    const pax = Math.max(1, parseInt((paxEl && paxEl.value) || '1', 10));
+    baseTotal = Number(selectedItem.price || 0) * pax;
+    const basePriceEl = document.getElementById('summary-base-price');
+    if (basePriceEl) basePriceEl.textContent = `${formatRupiah(selectedItem.price || 0)} x ${pax} Pax`;
+  } else {
+    const unitEl = document.getElementById('book-unit');
+    const startEl = document.getElementById('book-start');
+    const endEl = document.getElementById('book-end');
+    const unit = (unitEl && unitEl.value) || 'day';
+    const startVal = new Date(startEl && startEl.value);
+    const endVal = new Date(endEl && endEl.value);
+
+    let diffMs = endVal - startVal;
+    if (isNaN(diffMs) || diffMs <= 0) diffMs = 3600 * 1000;
+
+    const totalHours = Math.max(1, Math.ceil(diffMs / (1000 * 3600)));
+    const totalDays = Math.max(1, Math.ceil(diffMs / (1000 * 3600 * 24)));
+    const totalWeeks = Math.max(1, Math.ceil(totalDays / 7));
+    const totalMonths = Math.max(1, Math.ceil(totalDays / 30));
+
+    let qty = 1, unitPrice = Number(selectedItem.priceDay || 0), unitLabel = 'Hari';
+    if (unit === 'hour') { qty = totalHours; unitPrice = Number(selectedItem.priceHour || 0); unitLabel = 'Jam'; }
+    else if (unit === 'day') { qty = totalDays; unitPrice = Number(selectedItem.priceDay || 0); unitLabel = 'Hari'; }
+    else if (unit === 'week') { qty = totalWeeks; unitPrice = Number(selectedItem.priceWeek || 0); unitLabel = 'Minggu'; }
+    else if (unit === 'month') { qty = totalMonths; unitPrice = Number(selectedItem.priceMonth || 0); unitLabel = 'Bulan'; }
+
+    baseTotal = unitPrice * qty;
+    const durSumEl = document.getElementById('duration-summary');
+    const basePriceEl = document.getElementById('summary-base-price');
+    if (durSumEl) durSumEl.textContent = `Estimasi Durasi: ${qty} ${unitLabel} (Setara ± ${totalDays} Hari / ${totalHours} Jam)`;
+    if (basePriceEl) basePriceEl.textContent = `${formatRupiah(unitPrice)} x ${qty} ${unitLabel}`;
+
+    const isRental = selectedItem.category === 'car' || selectedItem.category === 'motor';
+    const bookDeliv = document.getElementById('book-delivery');
+    const wantDelivery = isRental && bookDeliv && bookDeliv.checked;
+    const delivRow = document.getElementById('summary-delivery-row');
+    const delivPriceEl = document.getElementById('summary-delivery-price');
+    if (wantDelivery) {
+      deliveryTotal = selectedItem.category === 'car' ? Number(appData.settings.carDeliveryFee || 0) : Number(appData.settings.motoDeliveryFee || 0);
+      if (delivRow) delivRow.style.display = 'flex';
+      if (delivPriceEl) delivPriceEl.textContent = formatRupiah(deliveryTotal);
+    } else if (delivRow) {
+      delivRow.style.display = 'none';
+    }
+  }
+
+  const grandTotal = baseTotal + deliveryTotal;
+  const totalEl = document.getElementById('summary-total-price');
+  if (totalEl) totalEl.textContent = formatRupiah(grandTotal);
+  return { baseTotal, deliveryTotal, grandTotal };
+}
+
+function initShuttleMap() {
+  const mapContainer = document.getElementById('shuttle-map');
+  if (!mapContainer) return;
+  const defaultBali = [-8.6500, 115.2167];
+  if (!shuttleMap && typeof L !== 'undefined') {
+    shuttleMap = L.map('shuttle-map').setView(defaultBali, 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(shuttleMap);
+    shuttleMap.on('click', (e) => {
+      const { lat, lng } = e.latlng;
+      const coordText = `Koordinat (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
+      if (mapClickMode === 'pickup') {
+        if (pickupMarker) shuttleMap.removeLayer(pickupMarker);
+        pickupMarker = L.marker([lat, lng]).addTo(shuttleMap).bindPopup('Titik Jemput').openPopup();
+        const pickEl = document.getElementById('pickup-location');
+        if (pickEl) pickEl.value = coordText;
+      } else {
+        if (dropoffMarker) shuttleMap.removeLayer(dropoffMarker);
+        dropoffMarker = L.marker([lat, lng]).addTo(shuttleMap).bindPopup('Titik Antar').openPopup();
+        const dropEl = document.getElementById('dropoff-location');
+        if (dropEl) dropEl.value = coordText;
+      }
+    });
+  } else if (shuttleMap) {
+    shuttleMap.invalidateSize();
+  }
+}
+
+function renderReviews() {
+  const container = document.getElementById('reviews-container');
+  if (!container) return;
+  container.innerHTML = '';
+  (appData.reviews || []).forEach(rev => {
+    if (!rev) return;
+    const ratingVal = Math.max(1, Math.min(5, Number(rev.rating || 5)));
+    const stars = '★'.repeat(ratingVal) + '☆'.repeat(5 - ratingVal);
+    const div = document.createElement('div');
+    div.className = 'review-item';
+    div.innerHTML = `<div class="review-top"><strong>${rev.name || 'Pelanggan'}</strong><span class="review-stars">${stars}</span></div><span class="review-service-tag">${rev.service || 'Layanan GEDE BALI Trans'}</span><p>${rev.comment || ''}</p>`;
+    container.appendChild(div);
+  });
+}
+
+function setupVisitorListeners() {
+  document.addEventListener('click', (e) => {
+    const navLink = e.target.closest('.nav-link-item');
+    if (navLink) {
+      const view = navLink.dataset.view;
+      document.querySelectorAll('.nav-link-item').forEach(l => l.classList.remove('active'));
+      navLink.classList.add('active');
+      if (view === 'about') {
+        e.preventDefault();
+        showAboutSection(true);
+      } else {
+        hideAboutSection();
+      }
+      return;
+    }
+
+    const viewTrigger = e.target.closest('[data-view-trigger]');
+    if (viewTrigger) {
+      const view = viewTrigger.dataset.viewTrigger;
+      if (view === 'about') {
+        e.preventDefault();
+        showAboutSection(true);
+      } else {
+        hideAboutSection();
+      }
+      return;
+    }
+
+    const ddBtn = e.target.closest('#dropdown-btn');
+    const serviceDropdown = document.getElementById('service-dropdown');
+    if (ddBtn && serviceDropdown) {
+      e.preventDefault();
+      e.stopPropagation();
+      serviceDropdown.classList.toggle('open');
+      return;
+    }
+
+    if (serviceDropdown && !serviceDropdown.contains(e.target)) {
+      serviceDropdown.classList.remove('open');
+    }
+
+    const konsultasiBtn = e.target.closest('#btn-konsultasi-gratis');
+    if (konsultasiBtn) {
+      e.preventDefault();
+      const msg = `Halo *GEDE BALI Trans* ("${appData.settings.tagline}"), saya ingin *Konsultasi Gratis* mengenai layanan Tour / Rental / Antar Jemput di Bali.`;
+      triggerWhatsAppChat(msg);
+      return;
+    }
+
+    const aiFab = e.target.closest('#btn-open-ai-concierge');
+    if (aiFab) {
+      e.preventDefault();
+      e.stopPropagation();
+      const drawer = document.getElementById('ai-concierge-drawer');
+      const currentlyOpen = drawer && (drawer.classList.contains('open') || drawer.style.display === 'flex');
+      setAiDrawerState(!currentlyOpen);
+      return;
+    }
+
+    const aiClose = e.target.closest('#btn-close-ai-concierge');
+    if (aiClose) {
+      e.preventDefault();
+      e.stopPropagation();
+      setAiDrawerState(false);
+    }
+  });
+
+  const btnCloseAbout = document.getElementById('btn-close-about');
+  if (btnCloseAbout) {
+    btnCloseAbout.addEventListener('click', () => {
+      hideAboutSection();
+      document.querySelectorAll('.nav-link-item').forEach(l => l.classList.remove('active'));
+      const homeNav = document.querySelector('.nav-link-item[data-view="home"]');
+      if (homeNav) homeNav.classList.add('active');
+    });
+  }
+
+  const btnToggleAutoplay = document.getElementById('btn-toggle-gallery-autoplay');
+  if (btnToggleAutoplay) {
+    btnToggleAutoplay.addEventListener('click', () => {
+      galleryIsPlaying = !galleryIsPlaying;
+      btnToggleAutoplay.innerHTML = galleryIsPlaying
+        ? '<i class="fa-solid fa-pause"></i> Jeda Rotasi'
+        : '<i class="fa-solid fa-play"></i> Lanjutkan Rotasi';
+    });
+  }
+
+  const btnShuffleGallery = document.getElementById('btn-shuffle-gallery');
+  if (btnShuffleGallery) {
+    btnShuffleGallery.addEventListener('click', shuffleGalleryPhotos);
+  }
+
+  const lightbox = document.getElementById('gallery-lightbox');
+  const closeLightbox = document.getElementById('close-lightbox');
+  if (closeLightbox && lightbox) closeLightbox.addEventListener('click', () => lightbox.classList.remove('open'));
+  if (lightbox) {
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) lightbox.classList.remove('open');
+    });
+  }
+
+  const waSelectorModal = document.getElementById('wa-selector-modal');
+  const closeWaSelector = document.getElementById('close-wa-selector');
+  if (closeWaSelector && waSelectorModal) {
+    closeWaSelector.addEventListener('click', () => waSelectorModal.classList.remove('open'));
+    waSelectorModal.addEventListener('click', (e) => {
+      if (e.target === waSelectorModal) waSelectorModal.classList.remove('open');
+    });
+  }
+
+  const closeBookingBtn = document.getElementById('close-booking-modal');
+  const bookingModal = document.getElementById('booking-modal');
+  if (closeBookingBtn &&
