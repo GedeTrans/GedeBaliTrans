@@ -224,7 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-const SUPABASE_CFG = window.GEDE_BALI_SUPABASE_CONFIG || {};
+const SUPABASE_CFG = window.GEDE_BALI_SUPABASE_CONFIG || window.GEDE_BALI_SUPA_CONFIG || {};
 let isSupabaseConnected = false;
 let searchKeyword = '';
 let sortMode = 'default';
@@ -525,68 +525,38 @@ function appendAiMessage(text, sender = 'bot', recommendations = [], waEscalatio
   msgBox.scrollTop = msgBox.scrollHeight;
 }
 
-function handleAiConciergePrompt(rawPrompt) {
-  const promptText = (rawPrompt || '').trim();
-  if (!promptText) return;
+const AI_EDGE_FUNCTION_NAME = 'Bali-Ai-Chat';
+const gbtAiConversationHistory = [];
 
-  appendAiMessage(promptText, 'user');
+function getGbtVisitorSessionId() {
+  let vid = localStorage.getItem('gbt_ai_visitor_id');
+  if (!vid) {
+    vid = 'visitor_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    localStorage.setItem('gbt_ai_visitor_id', vid);
+  }
+  return vid;
+}
 
-  const q = promptText.toLowerCase();
+function getResolvedSupabaseUrlAndKey() {
+  const cfg = window.GEDE_BALI_SUPABASE_CONFIG || window.GEDE_BALI_SUPA_CONFIG || {};
+  const url = (cfg.url || 'https://pwzlakcwhpqfqpvuotp.supabase.co').replace(/\/$/, '');
+  const key = cfg.anonKey || '';
+  return { url, key };
+}
+
+function findMatchingCatalogItems(promptText) {
+  const q = (promptText || '').toLowerCase();
   const items = Array.isArray(appData.items) ? appData.items : [];
-
-  // Sapaan hangat
-  if (/^(halo|hai|hi|hello|pagi|siang|sore|malam|permisi|assalamualaikum|om swastiastu)\b/i.test(q) && q.split(/\s+/).length <= 4) {
-    appendAiMessage(
-      'Halo! Senang sekali menyapa Anda di GEDE BALI Trans. 😊 Silakan ceritakan rencana perjalanan Anda di Bali—misalnya ingin paket tour wisata, sewa mobil, sewa motor, atau antar jemput—saya siap bantu carikan pilihan terbaik atau menghubungkan Anda langsung dengan tim WhatsApp admin kami.',
-      'bot',
-      [],
-      ''
-    );
-    return;
-  }
-
-  // Permintaan langsung terhubung ke WhatsApp / Admin
-  const wantsHumanWa = /\b(wa|whatsapp|admin|cs|customer service|kontak|telepon|hubungi|manusia|staff|operator|chat langsung|nego|diskon|promo)\b/i.test(q);
-  if (wantsHumanWa) {
-    appendAiMessage(
-      'Tentu, dengan senang hati! Agar Anda mendapatkan informasi ketersediaan unit serta penawaran terbaik secara langsung, silakan hubungi Admin WhatsApp kami di bawah ini—pertanyaan Anda sudah kami siapkan otomatis:',
-      'bot',
-      [],
-      promptText
-    );
-    return;
-  }
-
-  // Pertanyaan seputar lokasi / garasi / area layanan
-  if (/\b(lokasi|alamat|pool|garasi|kantor|dimana|di mana|area|jangkauan)\b/i.test(q)) {
-    appendAiMessage(
-      'Kami beroperasi di Bali dengan cakupan layanan penuh di Denpasar, Badung (Kuta, Seminyak, Canggu, Nusa Dua), Gianyar (Ubud), Sanur, hingga Bandara I Gusti Ngurah Rai. Untuk titik lokasi spesifik maupun permintaan antar unit, silakan konsultasi langsung dengan Admin WhatsApp kami:',
-      'bot',
-      [],
-      promptText
-    );
-    return;
-  }
-
-  // Pertanyaan syarat sewa, lepas kunci, pembayaran
-  if (/\b(syarat|ktp|sim|deposit|jaminan|lepas kunci|driver|supir|bayar|pembayaran|transfer|dp|asuransi)\b/i.test(q)) {
-    appendAiMessage(
-      'Untuk kenyamanan Anda, kami menyediakan pilihan sewa dengan driver maupun lepas kunci (dengan kelengkapan KTP dan SIM aktif sesuai jenis kendaraan). Untuk konfirmasi jadwal, syarat lengkap, dan pengaturan pembayaran, tim Admin WhatsApp kami siap membantu Anda secara ramah:',
-      'bot',
-      [],
-      promptText
-    );
-    return;
-  }
+  if (items.length === 0) return [];
 
   let targetCat = null;
-  if (q.includes('tour') || q.includes('ubud') || q.includes('kintamani') || q.includes('penida') || q.includes('wisata') || q.includes('liburan') || q.includes('uluwatu') || q.includes('melasti')) {
+  if (/\b(tour|ubud|kintamani|penida|wisata|liburan|uluwatu|melasti|trip)\b/i.test(q)) {
     targetCat = 'tour';
-  } else if (q.includes('mobil') || q.includes('avanza') || q.includes('innova') || q.includes('brio') || q.includes('xpander') || q.includes('keluarga')) {
+  } else if (/\b(mobil|avanza|innova|brio|xpander|keluarga|car)\b/i.test(q)) {
     targetCat = 'car';
-  } else if (q.includes('motor') || q.includes('nmax') || q.includes('pcx') || q.includes('beat') || q.includes('scoopy') || q.includes('matic')) {
+  } else if (/\b(motor|nmax|pcx|beat|scoopy|matic|bike|motorbike)\b/i.test(q)) {
     targetCat = 'motor';
-  } else if (q.includes('sekolah') || q.includes('kantor') || q.includes('jemput') || q.includes('shuttle') || q.includes('rutin') || q.includes('bandara')) {
+  } else if (/\b(sekolah|kantor|jemput|shuttle|rutin|bandara|airport)\b/i.test(q)) {
     targetCat = 'shuttle';
   }
 
@@ -595,37 +565,76 @@ function handleAiConciergePrompt(rawPrompt) {
     (it.desc || '').toLowerCase().includes(q)
   );
 
-  let matches = targetCat
+  const matches = targetCat
     ? items.filter(it => it.category === targetCat)
     : keywordMatches;
 
-  // Fallback halus & ramah ketika pertanyaan kurang spesifik atau di luar katalog
-  if (!targetCat && keywordMatches.length === 0) {
-    appendAiMessage(
-      'Terima kasih sudah bertanya! Supaya rencana perjalanan Anda di Bali bisa kami bantu sesuaikan secara detail (rute khusus, jadwal, atau kebutuhan armada tertentu), silakan hubungi langsung Admin WhatsApp kami di bawah ini agar tim kami dapat membantu dengan lebih tepat:',
-      'bot',
-      items.slice(0, 2),
-      promptText
-    );
-    return;
+  return matches.slice(0, 3);
+}
+
+function createAiTypingIndicator() {
+  const msgBox = document.getElementById('ai-chat-messages');
+  if (!msgBox) return null;
+  const typingEl = document.createElement('div');
+  typingEl.className = 'ai-msg ai-msg-bot ai-typing-indicator';
+  typingEl.innerHTML = '<p>Asisten AI sedang mengetik...</p>';
+  msgBox.appendChild(typingEl);
+  msgBox.scrollTop = msgBox.scrollHeight;
+  return typingEl;
+}
+
+async function handleAiConciergePrompt(rawPrompt) {
+  const promptText = (rawPrompt || '').trim();
+  if (!promptText) return;
+
+  appendAiMessage(promptText, 'user');
+  gbtAiConversationHistory.push({ role: 'pengunjung', text: promptText });
+
+  const { url, key } = getResolvedSupabaseUrlAndKey();
+  const typingEl = createAiTypingIndicator();
+  const recommendations = findMatchingCatalogItems(promptText);
+
+  try {
+    if (!url || !key) {
+      throw new Error('Konfigurasi Supabase belum lengkap');
+    }
+
+    const endpoint = `${url}/functions/v1/${AI_EDGE_FUNCTION_NAME}`;
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': key,
+        'Authorization': `Bearer ${key}`
+      },
+      body: JSON.stringify({
+        message: promptText,
+        visitorId: getGbtVisitorSessionId(),
+        history: gbtAiConversationHistory.slice(-6)
+      })
+    });
+
+    const data = await response.json();
+    if (typingEl && typingEl.parentNode) {
+      typingEl.parentNode.removeChild(typingEl);
+    }
+
+    if (!response.ok || !data || !data.reply) {
+      throw new Error(data?.error || 'Respons AI tidak valid');
+    }
+
+    gbtAiConversationHistory.push({ role: 'asisten_ai', text: data.reply });
+    appendAiMessage(data.reply, 'bot', recommendations, promptText);
+  } catch (err) {
+    console.warn('Gagal menghubungi Edge Function Bali-Ai-Chat:', err);
+    if (typingEl && typingEl.parentNode) {
+      typingEl.parentNode.removeChild(typingEl);
+    }
+
+    const fallbackReply =
+      'Maaf, koneksi Asisten AI sedang sibuk. Silakan coba kirim ulang pertanyaan Anda atau hubungi langsung Admin WhatsApp kami di bawah ini agar tetap terbantu dengan cepat:';
+    appendAiMessage(fallbackReply, 'bot', recommendations, promptText);
   }
-
-  matches = matches.slice(0, 3);
-
-  let reply = '';
-  if (targetCat === 'tour') {
-    reply = 'Untuk perjalanan wisata di Bali, berikut beberapa pilihan paket tour kami yang nyaman dan sudah termasuk armada ber-AC serta driver lokal berpengalaman. Anda juga bisa mendiskusikan rute custom langsung bersama Admin WhatsApp kami:';
-  } else if (targetCat === 'car') {
-    reply = 'Untuk kenyamanan mobilitas Anda di Bali, berikut unit mobil yang paling banyak diminati—tersedia sewa per jam, harian, mingguan, hingga bulanan. Silakan klik detail unit atau hubungi Admin WhatsApp kami untuk cek ketersediaan tanggal Anda:';
-  } else if (targetCat === 'motor') {
-    reply = 'Untuk perjalanan yang praktis dan gesit di Bali, berikut unit motor terawat yang sudah dilengkapi helm SNI bersih dan jas hujan. Anda bisa cek simulasi tarifnya atau langsung tanya Admin WhatsApp kami:';
-  } else if (targetCat === 'shuttle') {
-    reply = 'Untuk kebutuhan antar jemput rutin anak sekolah, karyawan kantor, maupun transfer bandara yang tepat waktu, berikut layanan kami. Anda juga dapat berkonsultasi langsung dengan Admin WhatsApp kami mengenai rute dan jadwal:';
-  } else {
-    reply = 'Berikut pilihan layanan GEDE BALI Trans yang paling sesuai dengan pencarian Anda. Bila ada detail khusus yang ingin ditanyakan, silakan hubungi Admin WhatsApp kami di bawah ini:';
-  }
-
-  appendAiMessage(reply, 'bot', matches, promptText);
 }
 
 function initVisitorPage() {
@@ -1104,7 +1113,6 @@ function openBookingModal(item) {
     document.getElementById('delivery-fee-label').textContent = formatRupiah(fee);
   }
 
-  // Isi pilihan Admin WA aktif di form pemesanan
   const activeAdmins = getActiveWhatsAppAdmins();
   const adminSelectWrap = document.getElementById('booking-admin-select-wrap');
   const adminSelectEl = document.getElementById('booking-admin-select');
@@ -1612,7 +1620,6 @@ function initAdminStandalonePage() {
     });
   });
 
-  // --- PENGATURAN UMUM ---
   document.getElementById('btn-save-general').addEventListener('click', () => {
     appData.settings.whatsapp = cleanWaNumber(document.getElementById('adm-wa-number').value.trim());
     appData.settings.tagline = document.getElementById('adm-tagline').value.trim();
@@ -1640,7 +1647,6 @@ function initAdminStandalonePage() {
     }
   });
 
-  // --- CRUD LAYANAN ---
   document.getElementById('admin-filter-cat').addEventListener('change', renderAdminItemsList);
   document.getElementById('btn-add-new-item').addEventListener('click', () => openItemEditor(null));
   document.getElementById('edit-item-cat').addEventListener('change', toggleEditorPriceFields);
@@ -1715,7 +1721,6 @@ function initAdminStandalonePage() {
     }
   });
 
-  // --- CRUD PORTOFOLIO ---
   document.getElementById('btn-add-new-portfolio').addEventListener('click', () => openPortfolioEditor(null));
   document.getElementById('btn-cancel-portfolio').addEventListener('click', () => {
     document.getElementById('portfolio-editor-card').style.display = 'none';
@@ -1786,7 +1791,6 @@ function initAdminStandalonePage() {
     }
   });
 
-  // --- CRUD MULTI-ADMIN WHATSAPP ---
   document.getElementById('btn-show-add-wa').addEventListener('click', () => openWaAdminEditor(null));
   document.getElementById('btn-cancel-wa-admin').addEventListener('click', () => {
     document.getElementById('wa-editor-card').style.display = 'none';
@@ -2060,78 +2064,4 @@ function toggleEditorPriceFields() {
 function openItemEditor(item) {
   const card = document.getElementById('item-editor-card');
   card.style.display = 'block';
-  document.getElementById('edit-item-img-files').value = '';
-  document.getElementById('edit-add-img-url').value = '';
-
-  if (item) {
-    document.getElementById('editor-title').textContent = 'Edit Layanan: ' + item.name;
-    document.getElementById('edit-item-id').value = item.id;
-    document.getElementById('edit-item-cat').value = item.category;
-    document.getElementById('edit-item-name').value = item.name;
-    document.getElementById('edit-item-desc').value = item.desc;
-    editorPhotos = Array.isArray(item.images) ? [...item.images] : (item.image ? [item.image] : []);
-    document.getElementById('edit-tour-duration').value = item.durationLabel || '';
-    document.getElementById('edit-tour-price').value = item.price || 0;
-    document.getElementById('edit-price-hour').value = item.priceHour || 0;
-    document.getElementById('edit-price-day').value = item.priceDay || 0;
-    document.getElementById('edit-price-week').value = item.priceWeek || 0;
-    document.getElementById('edit-price-month').value = item.priceMonth || 0;
-  } else {
-    document.getElementById('editor-title').textContent = 'Tambah Produk / Layanan Baru';
-    document.getElementById('edit-item-id').value = '';
-    document.getElementById('edit-item-cat').value = 'car';
-    document.getElementById('edit-item-name').value = '';
-    document.getElementById('edit-item-desc').value = '';
-    editorPhotos = [];
-    document.getElementById('edit-tour-duration').value = '1 Hari';
-    document.getElementById('edit-tour-price').value = 500000;
-    document.getElementById('edit-price-hour').value = 50000;
-    document.getElementById('edit-price-day').value = 300000;
-    document.getElementById('edit-price-week').value = 1800000;
-    document.getElementById('edit-price-month').value = 5500000;
-  }
-  renderEditorPhotoGallery();
-  toggleEditorPriceFields();
-  card.scrollIntoView({ behavior: 'smooth' });
-}
-
-function renderAdminItemsList() {
-  const filter = document.getElementById('admin-filter-cat').value;
-  const list = document.getElementById('admin-items-list');
-  list.innerHTML = '';
-
-  appData.items
-    .filter(item => filter === 'all' || item.category === filter)
-    .forEach(item => {
-      const priceText = item.category === 'tour'
-        ? formatRupiah(item.price)
-        : `Bulanan: ${formatRupiah(item.priceMonth)} | Harian: ${formatRupiah(item.priceDay)}`;
-      const photos = (item.images && item.images.length > 0) ? item.images : ['logo.png'];
-
-      const row = document.createElement('div');
-      row.className = 'admin-item-row';
-      row.innerHTML = `
-        <div class="admin-item-info">
-          <img src="${photos[0]}" alt="${item.name}" />
-          <div>
-            <strong>${item.name}</strong>
-            <div style="font-size:0.78rem; color:#94a3b8;">${appData.categories[item.category].name} — ${priceText} • <span style="color:#4ade80;">${photos.length} Foto</span></div>
-          </div>
-        </div>
-        <div class="admin-item-actions">
-          <button class="btn btn-admin btn-sm btn-edit"><i class="fa-solid fa-pen"></i> Edit</button>
-          <button class="btn btn-primary btn-sm btn-del"><i class="fa-solid fa-trash"></i></button>
-        </div>
-      `;
-      row.querySelector('.btn-edit').addEventListener('click', () => openItemEditor(item));
-      row.querySelector('.btn-del').addEventListener('click', () => {
-        if (confirm(`Hapus layanan "${item.name}"?`)) {
-          appData.items = appData.items.filter(x => x.id !== item.id);
-          saveAppData();
-          deleteItemFromSupabase(item.id);
-          renderAdminItemsList();
-        }
-      });
-      list.appendChild(row);
-    });
-}
+  document
