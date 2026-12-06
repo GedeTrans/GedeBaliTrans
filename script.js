@@ -1,7 +1,13 @@
-const STORAGE_KEY = 'gede_bali_trans_data_v9';
-const SESSION_ADMIN_KEY = 'gede_bali_admin_auth_v9';
+window.addEventListener('error', (event) => {
+  console.warn('Global error ditangkap:', event.message, event.filename, event.lineno);
+});
 
-const baseSiteData = window.GEDE_BALI_SITE_DATA || {
+const STORAGE_KEY = 'gede_bali_trans_data_v10';
+const SESSION_ADMIN_KEY = 'gede_bali_admin_auth_v10';
+const AI_EDGE_FUNCTION_NAME = 'Bali-Ai-Chat';
+const gbtAiConversationHistory = [];
+
+const FALLBACK_SITE_DATA = {
   settings: {
     whatsapp: '6287830373084',
     whatsappAdmins: [
@@ -17,15 +23,73 @@ const baseSiteData = window.GEDE_BALI_SITE_DATA || {
     logo: 'logo.png',
     adminPin: '1234',
     carDeliveryFee: 50000,
-    motoDeliveryFee: 50000,
+    motoDeliveryFee: 35000,
     visitorsTotal: 12480,
     visitorsToday: 148
   },
-  categories: {},
-  items: [],
+  categories: {
+    tour: { id: 'tour', name: 'Paket Tour Travel', icon: 'fa-map-location-dot', active: true },
+    car: { id: 'car', name: 'Rental Mobil', icon: 'fa-car', active: true },
+    motor: { id: 'motor', name: 'Rental Motor', icon: 'fa-motorcycle', active: true },
+    shuttle: { id: 'shuttle', name: 'Antar Jemput Kantor / Anak Sekolah', icon: 'fa-school', active: true }
+  },
+  items: [
+    {
+      id: 'tour-ubud-kintamani',
+      category: 'tour',
+      name: 'Tour Ubud & Kintamani Full Day',
+      desc: 'Paket wisata 1 hari menjelajahi Ubud dan Kintamani termasuk armada ber-AC dan driver lokal.',
+      durationLabel: '1 Hari (10 Jam)',
+      price: 650000,
+      images: ['https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=900&q=85']
+    },
+    {
+      id: 'car-avanza',
+      category: 'car',
+      name: 'Toyota Avanza / Xenia MPV',
+      desc: 'Sewa mobil keluarga nyaman ber-AC untuk harian, mingguan, maupun bulanan di Bali.',
+      durationLabel: '1 Hari',
+      price: 350000,
+      priceHour: 60000,
+      priceDay: 350000,
+      priceWeek: 2100000,
+      priceMonth: 6200000,
+      images: ['https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=85']
+    },
+    {
+      id: 'motor-nmax',
+      category: 'motor',
+      name: 'Yamaha NMAX 155 Connected',
+      desc: 'Sewa motor matic nyaman dengan helm dan jas hujan untuk harian maupun bulanan.',
+      durationLabel: '1 Hari',
+      price: 120000,
+      priceHour: 25000,
+      priceDay: 120000,
+      priceWeek: 700000,
+      priceMonth: 1850000,
+      images: ['https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=900&q=85']
+    },
+    {
+      id: 'shuttle-sekolah-kantor',
+      category: 'shuttle',
+      name: 'Antar Jemput Rutin Anak Sekolah & Kantor',
+      desc: 'Layanan antar jemput rutin dengan pengaturan titik jemput dan titik antar.',
+      durationLabel: '1 Bulan Rutin',
+      price: 150000,
+      priceHour: 50000,
+      priceDay: 150000,
+      priceWeek: 850000,
+      priceMonth: 2200000,
+      images: ['https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=900&q=85']
+    }
+  ],
   portfolios: [],
   reviews: []
 };
+
+const baseSiteData = (typeof window.GEDE_BALI_SITE_DATA === 'object' && window.GEDE_BALI_SITE_DATA !== null)
+  ? window.GEDE_BALI_SITE_DATA
+  : FALLBACK_SITE_DATA;
 
 let appData = normalizeAppData(loadAppData());
 let activeFilter = 'all';
@@ -42,16 +106,21 @@ let dropoffMarker = null;
 let mapClickMode = 'pickup';
 
 function normalizeAppData(data) {
-  if (!data || typeof data !== 'object') {
-    data = { settings: {}, categories: {}, items: [], portfolios: [], reviews: [] };
+  const source = (data && typeof data === 'object') ? data : {};
+  const merged = {
+    settings: Object.assign({}, FALLBACK_SITE_DATA.settings, source.settings || {}),
+    categories: Object.assign({}, FALLBACK_SITE_DATA.categories, source.categories || {}),
+    items: (Array.isArray(source.items) && source.items.length > 0) ? source.items : FALLBACK_SITE_DATA.items,
+    portfolios: Array.isArray(source.portfolios) ? source.portfolios : [],
+    reviews: Array.isArray(source.reviews) ? source.reviews : []
+  };
+
+  if (!merged.settings.logo || String(merged.settings.logo).startsWith('data:image')) {
+    merged.settings.logo = 'logo.png';
   }
-  if (!data.settings) data.settings = {};
-  if (!data.settings.logo || data.settings.logo.startsWith('data:image')) {
-    data.settings.logo = 'logo.png';
-  }
-  if (!Array.isArray(data.settings.whatsappAdmins) || data.settings.whatsappAdmins.length === 0) {
-    const fallbackNum = data.settings.whatsapp || '6287830373084';
-    data.settings.whatsappAdmins = [
+  if (!Array.isArray(merged.settings.whatsappAdmins) || merged.settings.whatsappAdmins.length === 0) {
+    const fallbackNum = merged.settings.whatsapp || '6287830373084';
+    merged.settings.whatsappAdmins = [
       {
         id: 'wa-admin-1',
         name: 'Admin Utama GEDE BALI Trans',
@@ -61,31 +130,24 @@ function normalizeAppData(data) {
       }
     ];
   }
-  if (!data.categories || typeof data.categories !== 'object') {
-    data.categories = {};
-  }
-  if (!Array.isArray(data.items)) {
-    data.items = [];
-  }
-  if (!Array.isArray(data.portfolios)) {
-    data.portfolios = [];
-  }
-  if (!Array.isArray(data.reviews)) {
-    data.reviews = [];
-  }
-  data.items.forEach(item => {
+
+  merged.items.forEach(item => {
+    if (!item || typeof item !== 'object') return;
     if (!Array.isArray(item.images) || item.images.length === 0) {
       item.images = item.image
         ? [item.image]
         : ['https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=85'];
     }
   });
-  data.portfolios.forEach(pf => {
+
+  merged.portfolios.forEach(pf => {
+    if (!pf || typeof pf !== 'object') return;
     if (!Array.isArray(pf.images) || pf.images.length === 0) {
       pf.images = ['https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=900&q=85'];
     }
   });
-  return data;
+
+  return merged;
 }
 
 function getActiveWhatsAppAdmins() {
@@ -165,15 +227,15 @@ function openWhatsAppSelectorModal(messageText, activeAdmins) {
 }
 
 function loadAppData() {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved) {
-    try {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
       const parsed = JSON.parse(saved);
       if (parsed && typeof parsed === 'object') {
         return parsed;
       }
-    } catch (e) {}
-  }
+    }
+  } catch (e) {}
   return JSON.parse(JSON.stringify(baseSiteData));
 }
 
@@ -215,15 +277,6 @@ function formatRupiah(num) {
   return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  const isAdminPage = document.body.classList.contains('admin-page-body');
-  if (isAdminPage) {
-    initAdminStandalonePage();
-  } else {
-    initVisitorPage();
-  }
-});
-
 const SUPABASE_CFG = window.GEDE_BALI_SUPABASE_CONFIG || window.GEDE_BALI_SUPA_CONFIG || {};
 let isSupabaseConnected = false;
 let searchKeyword = '';
@@ -233,14 +286,14 @@ function hasSupabaseCredentials() {
   return Boolean(
     SUPABASE_CFG.url &&
     SUPABASE_CFG.anonKey &&
-    !SUPABASE_CFG.url.includes('YOUR_') &&
-    !SUPABASE_CFG.anonKey.includes('YOUR_')
+    !String(SUPABASE_CFG.url).includes('YOUR_') &&
+    !String(SUPABASE_CFG.anonKey).includes('YOUR_')
   );
 }
 
 async function supabaseRequest(table, method = 'GET', queryOrBody = null, filterQuery = '') {
   if (!hasSupabaseCredentials()) return null;
-  const baseUrl = SUPABASE_CFG.url.replace(/\/$/, '');
+  const baseUrl = String(SUPABASE_CFG.url).replace(/\/$/, '');
   const endpoint = `${baseUrl}/rest/v1/${table}${filterQuery}`;
   const headers = {
     'apikey': SUPABASE_CFG.anonKey,
@@ -507,81 +560,4 @@ function appendAiMessage(text, sender = 'bot', recommendations = [], waEscalatio
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'ai-wa-btn-item';
-      btn.innerHTML = `
-        <span><i class="fa-brands fa-whatsapp"></i> Chat ${adm.name}</span>
-        <small>${adm.role || 'Aktif'}</small>
-      `;
-      btn.addEventListener('click', () => {
-        const msg = buildWhatsAppQuestionMessage(waEscalationQuestion);
-        triggerWhatsAppChat(msg, adm.number);
-      });
-      waWrap.appendChild(btn);
-    });
-
-    div.appendChild(waWrap);
-  }
-
-  msgBox.appendChild(div);
-  msgBox.scrollTop = msgBox.scrollHeight;
-}
-
-const AI_EDGE_FUNCTION_NAME = 'Bali-Ai-Chat';
-const gbtAiConversationHistory = [];
-
-function getGbtVisitorSessionId() {
-  let vid = localStorage.getItem('gbt_ai_visitor_id');
-  if (!vid) {
-    vid = 'visitor_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-    localStorage.setItem('gbt_ai_visitor_id', vid);
-  }
-  return vid;
-}
-
-function getResolvedSupabaseUrlAndKey() {
-  const cfg = window.GEDE_BALI_SUPABASE_CONFIG || window.GEDE_BALI_SUPA_CONFIG || {};
-  const url = (cfg.url || 'https://pwzlakcwhpqfqpvuotp.supabase.co').replace(/\/$/, '');
-  const key = cfg.anonKey || '';
-  return { url, key };
-}
-
-function findMatchingCatalogItems(promptText) {
-  const q = (promptText || '').toLowerCase();
-  const items = Array.isArray(appData.items) ? appData.items : [];
-  if (items.length === 0) return [];
-
-  let targetCat = null;
-  if (/\b(tour|ubud|kintamani|penida|wisata|liburan|uluwatu|melasti|trip)\b/i.test(q)) {
-    targetCat = 'tour';
-  } else if (/\b(mobil|avanza|innova|brio|xpander|keluarga|car)\b/i.test(q)) {
-    targetCat = 'car';
-  } else if (/\b(motor|nmax|pcx|beat|scoopy|matic|bike|motorbike)\b/i.test(q)) {
-    targetCat = 'motor';
-  } else if (/\b(sekolah|kantor|jemput|shuttle|rutin|bandara|airport)\b/i.test(q)) {
-    targetCat = 'shuttle';
-  }
-
-  const keywordMatches = items.filter(it =>
-    (it.name || '').toLowerCase().includes(q) ||
-    (it.desc || '').toLowerCase().includes(q)
-  );
-
-  const matches = targetCat
-    ? items.filter(it => it.category === targetCat)
-    : keywordMatches;
-
-  return matches.slice(0, 3);
-}
-
-function createAiTypingIndicator() {
-  const msgBox = document.getElementById('ai-chat-messages');
-  if (!msgBox) return null;
-  const typingEl = document.createElement('div');
-  typingEl.className = 'ai-msg ai-msg-bot ai-typing-indicator';
-  typingEl.innerHTML = '<p>Asisten AI sedang mengetik...</p>';
-  msgBox.appendChild(typingEl);
-  msgBox.scrollTop = msgBox.scrollHeight;
-  return typingEl;
-}
-
-async function handleAiConciergePrompt(rawPrompt) {
-  const promptText = (rawPrompt || 
+   
