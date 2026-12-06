@@ -1,5 +1,6 @@
 const STORAGE_KEY = 'gede_bali_trans_data_v9';
 const SESSION_ADMIN_KEY = 'gede_bali_admin_auth_v9';
+const AI_MEMORY_KEY = 'gede_bali_ai_learned_qa_v1';
 
 const baseSiteData = window.GEDE_BALI_SITE_DATA || {
   settings: {
@@ -28,6 +29,7 @@ const baseSiteData = window.GEDE_BALI_SITE_DATA || {
 };
 
 let appData = normalizeAppData(loadAppData());
+let aiLearnedMemory = loadAiLearnedMemory();
 let activeFilter = 'all';
 let selectedItem = null;
 let modalPhotos = [];
@@ -86,6 +88,151 @@ function normalizeAppData(data) {
     }
   });
   return data;
+}
+
+function loadAiLearnedMemory() {
+  const defaultSeed = [
+    {
+      id: 'seed-nego-bali',
+      question: 'Bisa tiang nego harga sewa?',
+      answer: 'Nggih, sane ten dados masalah! Tiang sampun nyatet pitaken druene indik nego harga. Antuk durasi langkung suwe utawi pemesanan khusus, tim admin GEDE BALI Trans prasida ngewantu ngaptiang penawaran sane becik. Ngiring chat langsung Admin WA ring sor niki.',
+      lang: 'bal',
+      topic: 'nego',
+      count: 1,
+      updatedAt: new Date().toISOString()
+    },
+    {
+      id: 'seed-please-drop',
+      question: 'Please drop to hotel or airport',
+      answer: 'Sure! I have noted your request for drop-off/delivery service. We can arrange unit delivery or drop-off to airports, hotels, villas, or your preferred spot in Bali. Please connect with our WhatsApp admin below with your exact location and schedule.',
+      lang: 'en',
+      topic: 'drop',
+      count: 1,
+      updatedAt: new Date().toISOString()
+    },
+    {
+      id: 'seed-bisa-ambil',
+      question: 'Bisa saya ambil sendiri unitnya?',
+      answer: 'Bisa banget! Sudah saya catat pertanyaan Anda mengenai pengambilan unit langsung. Anda bisa mengambil unit langsung maupun memilih layanan antar ke lokasi sesuai kebutuhan. Silakan hubungi Admin WhatsApp kami di bawah ini untuk cek titik pengambilan dan jadwalnya ya.',
+      lang: 'id',
+      topic: 'pickup_self',
+      count: 1,
+      updatedAt: new Date().toISOString()
+    }
+  ];
+
+  try {
+    const raw = localStorage.getItem(AI_MEMORY_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed;
+      }
+    }
+  } catch (e) {}
+
+  try {
+    localStorage.setItem(AI_MEMORY_KEY, JSON.stringify(defaultSeed));
+  } catch (e) {}
+  return defaultSeed;
+}
+
+function saveAiLearnedMemory() {
+  try {
+    localStorage.setItem(AI_MEMORY_KEY, JSON.stringify(aiLearnedMemory.slice(0, 150)));
+  } catch (e) {}
+}
+
+function detectVisitorLanguageStyle(text) {
+  const q = (text || '').toLowerCase();
+
+  // Indikator Bahasa Bali / gaya tiang-ampura-nggih
+  const balineseScore = [
+    /\btiang\b/, /\bnggih\b/, /\bampura\b/, /\bsuksma\b/, /\bngiring\b/,
+    /\bnyen\b/, /\bpidan\b/, /\bdija\b/, /\bdija\b/, /\bsekadi\b/,
+    /\bsane\b/, /\bten\b/, /\bprasida\b/, /\bmelajah\b/, /\bjalan-jalan\b/
+  ].reduce((acc, rx) => acc + (rx.test(q) ? 1 : 0), 0);
+
+  // Indikator Bahasa Inggris / campuran
+  const englishScore = [
+    /\bplease\b/, /\bdrop\b/, /\bpickup\b/, /\bpick up\b/, /\bcan i\b/,
+    /\bcould you\b/, /\bhow much\b/, /\bprice\b/, /\brent\b/, /\bcar\b/,
+    /\bmotorbike\b/, /\bscooter\b/, /\btour\b/, /\bairport\b/, /\bhotel\b/,
+    /\bavailable\b/, /\bbook\b/, /\bnego\b/
+  ].reduce((acc, rx) => acc + (rx.test(q) ? 1 : 0), 0);
+
+  if (balineseScore >= 1 && balineseScore >= englishScore) return 'bal';
+  if (englishScore >= 2 || (/\b(please|drop|can i|how much|available|book)\b/i.test(q) && balineseScore === 0)) {
+    return 'en';
+  }
+  return 'id';
+}
+
+function tokenizeForSimilarity(str) {
+  return (str || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter(w => w.length >= 2);
+}
+
+function findBestLearnedQa(promptText) {
+  const promptTokens = new Set(tokenizeForSimilarity(promptText));
+  if (promptTokens.size === 0 || !Array.isArray(aiLearnedMemory)) return null;
+
+  let bestEntry = null;
+  let bestScore = 0;
+
+  aiLearnedMemory.forEach(entry => {
+    const entryTokens = tokenizeForSimilarity(entry.question);
+    if (!entryTokens.length) return;
+    let overlap = 0;
+    entryTokens.forEach(t => {
+      if (promptTokens.has(t)) overlap += 1;
+    });
+    const score = overlap / Math.max(promptTokens.size, entryTokens.length);
+    if (overlap >= 2 && score >= 0.45 && score > bestScore) {
+      bestScore = score;
+      bestEntry = entry;
+    }
+  });
+
+  return bestEntry;
+}
+
+function recordLearnedQa(question, answer, lang, topic = 'general') {
+  const cleanQ = (question || '').trim();
+  const cleanA = (answer || '').trim();
+  if (!cleanQ || !cleanA) return;
+
+  const existingIdx = aiLearnedMemory.findIndex(
+    item => (item.question || '').toLowerCase() === cleanQ.toLowerCase()
+  );
+
+  if (existingIdx !== -1) {
+    aiLearnedMemory[existingIdx] = {
+      ...aiLearnedMemory[existingIdx],
+      answer: cleanA,
+      lang,
+      topic,
+      count: Number(aiLearnedMemory[existingIdx].count || 1) + 1,
+      updatedAt: new Date().toISOString()
+    };
+    const [updated] = aiLearnedMemory.splice(existingIdx, 1);
+    aiLearnedMemory.unshift(updated);
+  } else {
+    aiLearnedMemory.unshift({
+      id: 'qa-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      question: cleanQ,
+      answer: cleanA,
+      lang,
+      topic,
+      count: 1,
+      updatedAt: new Date().toISOString()
+    });
+  }
+
+  saveAiLearnedMemory();
 }
 
 function getActiveWhatsAppAdmins() {
@@ -457,20 +604,41 @@ function generateSmartAiDescription(cat, name, durationLabel, priceVal, priceMon
   return `Layanan ${cleanName} rutin & terjadwal untuk area Bali dengan driver terverifikasi, ketepatan waktu terjaga, serta penentuan titik jemput dan titik antar yang jelas.`;
 }
 
-function buildWhatsAppQuestionMessage(userQuestion = '') {
+function buildWhatsAppQuestionMessage(userQuestion = '', lang = 'id') {
   const tagline = (appData.settings && appData.settings.tagline) || 'Melangkah Demi Masa Depan';
+  if (lang === 'bal') {
+    const qPart = userQuestion
+      ? `\n\n*Pitaken tiang:* "${userQuestion}"`
+      : '\n\nTiang meledeng mataken indik layanan Tour / Rental / Antar Jemput ring Bali.';
+    return `Om Swastyastu Admin *GEDE BALI Trans* ("${tagline}"), tiang nyapa saking *Asisten AI Bali* ring website lan meledeng mataken:${qPart}`;
+  }
+  if (lang === 'en') {
+    const qPart = userQuestion
+      ? `\n\n*My question:* "${userQuestion}"`
+      : '\n\nI would like to ask about Tour / Car & Motor Rental / Shuttle services in Bali.';
+    return `Hello *GEDE BALI Trans* Admin ("${tagline}"), I am reaching out from *Asisten AI Bali* on your website regarding:${qPart}`;
+  }
   const questionPart = userQuestion
     ? `\n\n*Pertanyaan saya:* "${userQuestion}"`
     : '\n\nSaya ingin berkonsultasi lebih lanjut mengenai layanan Tour / Rental / Antar Jemput di Bali.';
   return `Halo Admin *GEDE BALI Trans* ("${tagline}"), saya menyapa dari *Asisten AI Bali* di website dan ingin menanyakan detail perjalanan saya:${questionPart}`;
 }
 
-function appendAiMessage(text, sender = 'bot', recommendations = [], waEscalationQuestion = null) {
+function appendAiMessage(text, sender = 'bot', recommendations = [], waEscalationQuestion = null, lang = 'id', learnedMeta = null) {
   const msgBox = document.getElementById('ai-chat-messages');
   if (!msgBox) return;
 
   const div = document.createElement('div');
   div.className = `ai-msg ${sender === 'user' ? 'ai-msg-user' : 'ai-msg-bot'}`;
+
+  if (sender === 'bot' && learnedMeta && learnedMeta.reusedCount > 0) {
+    const tag = document.createElement('small');
+    tag.style.display = 'block';
+    tag.style.opacity = '0.75';
+    tag.style.marginBottom = '4px';
+    tag.textContent = `Tercatat & dipelajari (${learnedMeta.reusedCount}x ditanyakan)`;
+    div.appendChild(tag);
+  }
 
   const p = document.createElement('p');
   p.textContent = text;
@@ -484,11 +652,15 @@ function appendAiMessage(text, sender = 'bot', recommendations = [], waEscalatio
         ? `${formatRupiah(item.price || 0)} / paket`
         : `Mulai ${formatRupiah(item.priceMonth || item.priceDay || 0)} / bln`;
 
+      const ctaLabel = lang === 'en'
+        ? 'View Details & Estimate'
+        : (lang === 'bal' ? 'Cingak Detail & Tarif' : 'Lihat Detail & Hitung Tarif');
+
       card.innerHTML = `
         <strong>${item.name}</strong>
         <span>${priceStr}</span>
         <div class="ai-rec-actions">
-          <button type="button" class="btn btn-primary btn-sm ai-pick-item">Lihat Detail &amp; Hitung Tarif</button>
+          <button type="button" class="btn btn-primary btn-sm ai-pick-item">${ctaLabel}</button>
         </div>
       `;
       card.querySelector('.ai-pick-item').addEventListener('click', () => {
@@ -507,12 +679,13 @@ function appendAiMessage(text, sender = 'bot', recommendations = [], waEscalatio
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'ai-wa-btn-item';
+      const chatLabel = lang === 'en' ? 'Chat' : (lang === 'bal' ? 'Chat sareng' : 'Chat');
       btn.innerHTML = `
-        <span><i class="fa-brands fa-whatsapp"></i> Chat ${adm.name}</span>
+        <span><i class="fa-brands fa-whatsapp"></i> ${chatLabel} ${adm.name}</span>
         <small>${adm.role || 'Aktif'}</small>
       `;
       btn.addEventListener('click', () => {
-        const msg = buildWhatsAppQuestionMessage(waEscalationQuestion);
+        const msg = buildWhatsAppQuestionMessage(waEscalationQuestion, lang);
         triggerWhatsAppChat(msg, adm.number);
       });
       waWrap.appendChild(btn);
@@ -532,61 +705,96 @@ function handleAiConciergePrompt(rawPrompt) {
   appendAiMessage(promptText, 'user');
 
   const q = promptText.toLowerCase();
+  const lang = detectVisitorLanguageStyle(promptText);
   const items = Array.isArray(appData.items) ? appData.items : [];
+  const deliveryFee = Number(appData.settings?.carDeliveryFee || appData.settings?.motoDeliveryFee || 50000);
 
-  // Sapaan hangat
-  if (/^(halo|hai|hi|hello|pagi|siang|sore|malam|permisi|assalamualaikum|om swastiastu)\b/i.test(q) && q.split(/\s+/).length <= 4) {
+  // 1. Cek memori Q&A yang sudah pernah direkam & dipelajari
+  const learnedMatch = findBestLearnedQa(promptText);
+  if (learnedMatch) {
+    recordLearnedQa(promptText, learnedMatch.answer, lang, learnedMatch.topic || 'learned');
+    const updatedEntry = aiLearnedMemory[0];
     appendAiMessage(
-      'Halo! Senang sekali menyapa Anda di GEDE BALI Trans. 😊 Silakan ceritakan rencana perjalanan Anda di Bali—misalnya ingin paket tour wisata, sewa mobil, sewa motor, atau antar jemput—saya siap bantu carikan pilihan terbaik atau menghubungkan Anda langsung dengan tim WhatsApp admin kami.',
+      learnedMatch.answer,
       'bot',
       [],
-      ''
+      promptText,
+      lang,
+      { reusedCount: updatedEntry ? updatedEntry.count : 1 }
     );
     return;
   }
 
-  // Permintaan langsung terhubung ke WhatsApp / Admin
-  const wantsHumanWa = /\b(wa|whatsapp|admin|cs|customer service|kontak|telepon|hubungi|manusia|staff|operator|chat langsung|nego|diskon|promo)\b/i.test(q);
+  // 2. Sapaan hangat sesuai bahasa
+  if (/^(halo|hai|hi|hello|pagi|siang|sore|malam|permisi|assalamualaikum|om swastiastu|rahajeng|nggih|tiang)\b/i.test(q) && q.split(/\s+/).length <= 5) {
+    const greetReply = lang === 'bal'
+      ? 'Om Swastyastu! Seneng pisan tiang nyapa druene ring GEDE BALI Trans. 😊 Napi sane jagi karauhin utawi kasewa ring Bali—paket tour, mobil, motor, utawi antar jemput? Tiang sampun nyatet lan siap ngewantu.'
+      : (lang === 'en'
+        ? 'Hello! Great to welcome you to GEDE BALI Trans. 😊 What kind of trip or ride in Bali are you planning—a tour package, car rental, scooter/motorbike rental, or shuttle? I am here and noting your questions to help smoothly.'
+        : 'Halo! Senang sekali menyapa Anda di GEDE BALI Trans. 😊 Ceritakan saja rencana perjalanan atau kebutuhan unit Anda di Bali—tour, sewa mobil, sewa motor, atau antar jemput—saya siap bantu carikan opsi terbaik.');
+    recordLearnedQa(promptText, greetReply, lang, 'greeting');
+    appendAiMessage(greetReply, 'bot', [], '', lang);
+    return;
+  }
+
+  // 3. Permintaan negosiasi / harga khusus
+  if (/\b(nego|tawar|diskon|promo|murah|kurang|negoisasi|negotiate|discount)\b/i.test(q)) {
+    const negoReply = lang === 'bal'
+      ? 'Nggih, tiang nyatet indik nego harga druene. Antuk sewa langkung suwe utawi pemesanan khusus, tim admin GEDE BALI Trans luwes ngewantu ngaptiang penawaran sane becik. Ngiring chat langsung Admin WA ring sor niki.'
+      : (lang === 'en'
+        ? 'Yes, I have noted your request regarding pricing/negotiation. For longer durations or custom bookings, our WhatsApp admin can gladly check flexible options and current offers with you directly.'
+        : 'Bisa banget, pertanyaan nego/penawaran harga Anda sudah saya catat! Untuk durasi tertentu atau kebutuhan khusus, tim Admin WhatsApp kami siap membantu diskusikan opsi harga terbaik secara luwes.');
+    recordLearnedQa(promptText, negoReply, lang, 'nego');
+    appendAiMessage(negoReply, 'bot', [], promptText, lang);
+    return;
+  }
+
+  // 4. Permintaan drop-off / pengantaran ke lokasi ("please drop", antar ke hotel/bandara)
+  if (/\b(drop|antar|kirim|deliver|delivery|bandara|airport|hotel|villa)\b/i.test(q)) {
+    const dropReply = lang === 'bal'
+      ? `Nggih, tiang nyatet permohonan drop/antar unit druene. Layanan antar ke lokasi prasida kamargiang (biaya antar mulai ${formatRupiah(deliveryFee)} manut ketentuan). Ngiring konfirmasi alamat lan jam ring Admin WA ring sor niki.`
+      : (lang === 'en'
+        ? `Sure! I have noted your drop-off/delivery request. We offer unit delivery and drop-off around Bali (delivery fee starts from ${formatRupiah(deliveryFee)} depending on arrangement). Please share your drop point and timing with our WhatsApp admin below.`
+        : `Siap, permintaan drop/antar unit ke lokasi sudah saya catat! Opsi pengantaran ke lokasi tersedia (biaya antar mulai ${formatRupiah(deliveryFee)}). Silakan lanjutkan ke Admin WhatsApp di bawah ini untuk konfirmasi titik antar dan jadwalnya.`);
+    recordLearnedQa(promptText, dropReply, lang, 'drop');
+    appendAiMessage(dropReply, 'bot', [], promptText, lang);
+    return;
+  }
+
+  // 5. Permintaan ambil sendiri ("bisa saya ambil", self pickup / ambil di pool)
+  if (/\b(ambil|mengambil|jemput sendiri|ke lokasi|pool|garasi|pick up|pickup|self)\b/i.test(q)) {
+    const takeReply = lang === 'bal'
+      ? 'Nggih, tiang nyatet pitaken indik ngambil unit. Druene prasida ngambil unit langsung utawi nunas kaanterang. Ngiring chat Admin WA ring sor niki mangda pastika genah lan galahnyane.'
+      : (lang === 'en'
+        ? 'Yes, I have noted your question about picking up the unit. Self pickup or scheduled delivery can be coordinated with our team. Please message our WhatsApp admin below to confirm the pickup point and time.'
+        : 'Bisa! Pertanyaan mengenai pengambilan unit langsung sudah saya catat. Anda bisa mengatur pengambilan unit maupun pengantaran sesuai jadwal—silakan konfirmasi titik & waktu ambilnya langsung ke Admin WhatsApp di bawah ini.');
+    recordLearnedQa(promptText, takeReply, lang, 'pickup_self');
+    appendAiMessage(takeReply, 'bot', [], promptText, lang);
+    return;
+  }
+
+  // 6. Langsung terhubung ke WA / Admin
+  const wantsHumanWa = /\b(wa|whatsapp|admin|cs|customer service|kontak|telepon|hubungi|manusia|staff|operator|chat langsung)\b/i.test(q);
   if (wantsHumanWa) {
-    appendAiMessage(
-      'Tentu, dengan senang hati! Agar Anda mendapatkan informasi ketersediaan unit serta penawaran terbaik secara langsung, silakan hubungi Admin WhatsApp kami di bawah ini—pertanyaan Anda sudah kami siapkan otomatis:',
-      'bot',
-      [],
-      promptText
-    );
+    const waReply = lang === 'bal'
+      ? 'Nggih, tiang sampun nyiagayang pitaken druene. Ngiring pilih Admin WhatsApp ring sor niki mangda gelis kagentosin:'
+      : (lang === 'en'
+        ? 'Of course! I have prepared your question so you can connect right away with our active WhatsApp admin below:'
+        : 'Tentu, pertanyaan Anda sudah saya siapkan otomatis. Silakan pilih Admin WhatsApp aktif di bawah ini agar bisa langsung dibantu:');
+    recordLearnedQa(promptText, waReply, lang, 'whatsapp');
+    appendAiMessage(waReply, 'bot', [], promptText, lang);
     return;
   }
 
-  // Pertanyaan seputar lokasi / garasi / area layanan
-  if (/\b(lokasi|alamat|pool|garasi|kantor|dimana|di mana|area|jangkauan)\b/i.test(q)) {
-    appendAiMessage(
-      'Kami beroperasi di Bali dengan cakupan layanan penuh di Denpasar, Badung (Kuta, Seminyak, Canggu, Nusa Dua), Gianyar (Ubud), Sanur, hingga Bandara I Gusti Ngurah Rai. Untuk titik lokasi spesifik maupun permintaan antar unit, silakan konsultasi langsung dengan Admin WhatsApp kami:',
-      'bot',
-      [],
-      promptText
-    );
-    return;
-  }
-
-  // Pertanyaan syarat sewa, lepas kunci, pembayaran
-  if (/\b(syarat|ktp|sim|deposit|jaminan|lepas kunci|driver|supir|bayar|pembayaran|transfer|dp|asuransi)\b/i.test(q)) {
-    appendAiMessage(
-      'Untuk kenyamanan Anda, kami menyediakan pilihan sewa dengan driver maupun lepas kunci (dengan kelengkapan KTP dan SIM aktif sesuai jenis kendaraan). Untuk konfirmasi jadwal, syarat lengkap, dan pengaturan pembayaran, tim Admin WhatsApp kami siap membantu Anda secara ramah:',
-      'bot',
-      [],
-      promptText
-    );
-    return;
-  }
-
+  // 7. Rekomendasi berdasarkan kategori & katalog
   let targetCat = null;
   if (q.includes('tour') || q.includes('ubud') || q.includes('kintamani') || q.includes('penida') || q.includes('wisata') || q.includes('liburan') || q.includes('uluwatu') || q.includes('melasti')) {
     targetCat = 'tour';
-  } else if (q.includes('mobil') || q.includes('avanza') || q.includes('innova') || q.includes('brio') || q.includes('xpander') || q.includes('keluarga')) {
+  } else if (q.includes('mobil') || q.includes('avanza') || q.includes('innova') || q.includes('brio') || q.includes('xpander') || q.includes('keluarga') || q.includes('car')) {
     targetCat = 'car';
-  } else if (q.includes('motor') || q.includes('nmax') || q.includes('pcx') || q.includes('beat') || q.includes('scoopy') || q.includes('matic')) {
+  } else if (q.includes('motor') || q.includes('nmax') || q.includes('pcx') || q.includes('beat') || q.includes('scoopy') || q.includes('matic') || q.includes('scooter')) {
     targetCat = 'motor';
-  } else if (q.includes('sekolah') || q.includes('kantor') || q.includes('jemput') || q.includes('shuttle') || q.includes('rutin') || q.includes('bandara')) {
+  } else if (q.includes('sekolah') || q.includes('kantor') || q.includes('jemput') || q.includes('shuttle') || q.includes('rutin')) {
     targetCat = 'shuttle';
   }
 
@@ -599,33 +807,30 @@ function handleAiConciergePrompt(rawPrompt) {
     ? items.filter(it => it.category === targetCat)
     : keywordMatches;
 
-  // Fallback halus & ramah ketika pertanyaan kurang spesifik atau di luar katalog
   if (!targetCat && keywordMatches.length === 0) {
-    appendAiMessage(
-      'Terima kasih sudah bertanya! Supaya rencana perjalanan Anda di Bali bisa kami bantu sesuaikan secara detail (rute khusus, jadwal, atau kebutuhan armada tertentu), silakan hubungi langsung Admin WhatsApp kami di bawah ini agar tim kami dapat membantu dengan lebih tepat:',
-      'bot',
-      items.slice(0, 2),
-      promptText
-    );
+    const fallbackReply = lang === 'bal'
+      ? 'Suksma sampun mataken! Pitaken druene sampun tiang catet mangda prasida melajah. Mangda langkung jangkep tur pastika, ngiring chat langsung Admin WhatsApp ring sor niki:'
+      : (lang === 'en'
+        ? 'Thank you for asking! I have recorded your question to learn from it. For specific details, custom routes, or live availability, please chat with our WhatsApp admin below:'
+        : 'Terima kasih sudah bertanya! Pertanyaan Anda sudah saya rekam agar terus dipelajari. Untuk detail jadwal, rute khusus, atau kepastian unit, silakan lanjutkan ke Admin WhatsApp di bawah ini:');
+    recordLearnedQa(promptText, fallbackReply, lang, 'fallback');
+    appendAiMessage(fallbackReply, 'bot', items.slice(0, 2), promptText, lang);
     return;
   }
 
   matches = matches.slice(0, 3);
 
   let reply = '';
-  if (targetCat === 'tour') {
-    reply = 'Untuk perjalanan wisata di Bali, berikut beberapa pilihan paket tour kami yang nyaman dan sudah termasuk armada ber-AC serta driver lokal berpengalaman. Anda juga bisa mendiskusikan rute custom langsung bersama Admin WhatsApp kami:';
-  } else if (targetCat === 'car') {
-    reply = 'Untuk kenyamanan mobilitas Anda di Bali, berikut unit mobil yang paling banyak diminati—tersedia sewa per jam, harian, mingguan, hingga bulanan. Silakan klik detail unit atau hubungi Admin WhatsApp kami untuk cek ketersediaan tanggal Anda:';
-  } else if (targetCat === 'motor') {
-    reply = 'Untuk perjalanan yang praktis dan gesit di Bali, berikut unit motor terawat yang sudah dilengkapi helm SNI bersih dan jas hujan. Anda bisa cek simulasi tarifnya atau langsung tanya Admin WhatsApp kami:';
-  } else if (targetCat === 'shuttle') {
-    reply = 'Untuk kebutuhan antar jemput rutin anak sekolah, karyawan kantor, maupun transfer bandara yang tepat waktu, berikut layanan kami. Anda juga dapat berkonsultasi langsung dengan Admin WhatsApp kami mengenai rute dan jadwal:';
+  if (lang === 'bal') {
+    reply = 'Nggih, puniki makudang pilihan layanan saking GEDE BALI Trans sane anut sareng pitaken druene. Druene taler prasida mataken utawi nego langsung sareng Admin WA ring sor:';
+  } else if (lang === 'en') {
+    reply = 'Here are GEDE BALI Trans options matching your request. You can check details here or message our WhatsApp admin below for direct assistance:';
   } else {
-    reply = 'Berikut pilihan layanan GEDE BALI Trans yang paling sesuai dengan pencarian Anda. Bila ada detail khusus yang ingin ditanyakan, silakan hubungi Admin WhatsApp kami di bawah ini:';
+    reply = 'Berikut pilihan layanan GEDE BALI Trans yang sesuai dengan kebutuhan Anda. Anda bisa cek simulasi tarifnya atau langsung diskusi dengan Admin WhatsApp di bawah ini:';
   }
 
-  appendAiMessage(reply, 'bot', matches, promptText);
+  recordLearnedQa(promptText, reply, lang, targetCat || 'catalog');
+  appendAiMessage(reply, 'bot', matches, promptText, lang);
 }
 
 function initVisitorPage() {
@@ -1104,7 +1309,6 @@ function openBookingModal(item) {
     document.getElementById('delivery-fee-label').textContent = formatRupiah(fee);
   }
 
-  // Isi pilihan Admin WA aktif di form pemesanan
   const activeAdmins = getActiveWhatsAppAdmins();
   const adminSelectWrap = document.getElementById('booking-admin-select-wrap');
   const adminSelectEl = document.getElementById('booking-admin-select');
@@ -1117,7 +1321,7 @@ function openBookingModal(item) {
     } else {
       adminSelectWrap.style.display = 'none';
       adminSelectEl.innerHTML = activeAdmins.length === 1
-        ? `<option value="${cleanWaNumber(activeAdmins[0].number)}">${activeAdmins[0].name}</option>`
+        ? `<option value="${cleanWaNumber(activeAdmins[0].number)}">${adm.name}</option>`
         : '';
     }
   }
@@ -1612,7 +1816,6 @@ function initAdminStandalonePage() {
     });
   });
 
-  // --- PENGATURAN UMUM ---
   document.getElementById('btn-save-general').addEventListener('click', () => {
     appData.settings.whatsapp = cleanWaNumber(document.getElementById('adm-wa-number').value.trim());
     appData.settings.tagline = document.getElementById('adm-tagline').value.trim();
@@ -1640,7 +1843,6 @@ function initAdminStandalonePage() {
     }
   });
 
-  // --- CRUD LAYANAN ---
   document.getElementById('admin-filter-cat').addEventListener('change', renderAdminItemsList);
   document.getElementById('btn-add-new-item').addEventListener('click', () => openItemEditor(null));
   document.getElementById('edit-item-cat').addEventListener('change', toggleEditorPriceFields);
@@ -1715,7 +1917,6 @@ function initAdminStandalonePage() {
     }
   });
 
-  // --- CRUD PORTOFOLIO ---
   document.getElementById('btn-add-new-portfolio').addEventListener('click', () => openPortfolioEditor(null));
   document.getElementById('btn-cancel-portfolio').addEventListener('click', () => {
     document.getElementById('portfolio-editor-card').style.display = 'none';
@@ -1786,7 +1987,6 @@ function initAdminStandalonePage() {
     }
   });
 
-  // --- CRUD MULTI-ADMIN WHATSAPP ---
   document.getElementById('btn-show-add-wa').addEventListener('click', () => openWaAdminEditor(null));
   document.getElementById('btn-cancel-wa-admin').addEventListener('click', () => {
     document.getElementById('wa-editor-card').style.display = 'none';
