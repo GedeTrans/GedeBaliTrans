@@ -905,3 +905,29 @@ input:checked + .slider:before { transform: translateX(24px); }
     grid-template-columns: 1fr;
   }
 }
+
+
+
+header,
+.navbar,
+#service-dropdown,
+#btn-open-ai-concierge {
+  position: relative;
+  z-index: 999;
+  pointer-events: auto;
+}
+
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 9990;
+}
+
+#btn-open-ai-concierge {
+  position: fixed;
+  z-index: 9995;
+}
+
+#ai-concierge-drawer {
+  z-index: 10000;
+}
