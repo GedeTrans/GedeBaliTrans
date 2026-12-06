@@ -3,7 +3,7 @@
 // Jika masih kosong, website otomatis berjalan menggunakan data.js & localStorage agar tetap berfungsi penuh.
 window.GEDE_BALI_SUPABASE_CONFIG = {
   url: 'https://pwzlakcwhpqfqnpvotpv.supabase.co',
-  anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB3emxha2N3aHBxZnFucHZvdHB2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NzIyMzIsImV4cCI6MjExMjA0ODIzMn0.KnFGwoQ_K4ePArXtNj6d8sCcKoH5ES82U70CgXAwLmk',
+  anonKey: 'sb_publishable_XjmJ_734acQjfY9mkwmVLQ_RWX_cXlR',
   tables: {
     settings: 'site_settings',
     categories: 'categories',
