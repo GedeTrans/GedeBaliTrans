@@ -1,0 +1,45 @@
+
+/* === GEDE BALI Trans - Pengaman Klik Menu & Asisten AI === */
+header,
+.navbar,
+#service-dropdown,
+#btn-open-ai-concierge {
+  position: relative;
+  z-index: 999;
+  pointer-events: auto;
+}
+
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 9990;
+}
+
+.navbar a,
+.navbar button,
+.dropdown-toggle,
+.dropdown-menu a {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.hero-glow-orb {
+  pointer-events: none;
+}
+
+.modal-backdrop:not(.open) {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+#btn-open-ai-concierge {
+  position: fixed;
+  z-index: 9995;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+#ai-concierge-drawer {
+  z-index: 10000;
+  pointer-events: auto;
+}
