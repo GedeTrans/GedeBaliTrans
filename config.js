@@ -10,8 +10,8 @@ const CONFIG = {
   SUPABASE_BUCKET: "gedebalitrans-media",
 
   // 2. EMAILJS CONFIGURATION (Notifikasi Email ke Customer & Reminder H-1 ke Admin)
-  EMAILJS_PUBLIC_KEY: "YOUR_EMAILJS_PUBLIC_KEY",
-  EMAILJS_SERVICE_ID: "YOUR_EMAILJS_SERVICE_ID",
+  EMAILJS_PUBLIC_KEY: "Eej-avNgD7iQCXGoX",
+  EMAILJS_SERVICE_ID: "service_zsoaaif",
   EMAILJS_TEMPLATE_ID: "template_x5843gi",
   ADMIN_REMINDER_EMAIL: "gedebalitrans@gmail.com",
 
