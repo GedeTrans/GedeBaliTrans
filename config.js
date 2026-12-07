@@ -16,7 +16,7 @@ const CONFIG = {
   ADMIN_REMINDER_EMAIL: "gedebalitrans@gmail.com",
 
   // 3. AI ASSISTANT CONFIGURATION
-  GEMINI_API_KEY: "",
+  GEMINI_API_KEY: "AQ.Ab8RN6KDr1gjpEaPAzInxm5RSAZp19sL20LaJKAi4JOrAwkBOg",
 
   // 4. DEFAULT ADMIN & PENGATURAN HARGA
   DEFAULT_SETTINGS: {
@@ -24,7 +24,7 @@ const CONFIG = {
     admin1_wa: "6287830373084",
     admin1_active: true,
     admin2_label: "Admin 2 (Reservasi & CS)",
-    admin2_wa: "6281999846279",
+    admin2_wa: "6281999486279",
     admin2_active: true,
     delivery_fee: 50000,
     weekly_multiplier: 6,
