@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Admin - GEDE BALI Trans</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #111827;
+      --panel-2: #1a2436;
+      --border: #263349;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 48px; }
+    .topbar {
+      background: #0b1120; border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      position: sticky; top: 0; z-index: 40;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+    .brand img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid var(--gold); background: #fff; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 16px; display: grid; gap: 18px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    h1 { margin: 4px 0 10px; font-size: 1.4rem; }
+    h2 { margin: 0 0 6px; font-size: 1.1rem; }
+    .muted { color: var(--muted); font-size: 0.85rem; margin: 0 0 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .field { margin-bottom: 10px; }
+    label { display: block; font-size: 0.8rem; color: #cbd5e1; margin-bottom: 4px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%; background: #090e1a; border: 1px solid var(--border); color: #fff;
+      padding: 9px 11px; border-radius: 8px; font-size: 0.9rem;
+    }
+    .btn {
+      border: none; border-radius: 8px; padding: 8px 13px; font-size: 0.84rem; font-weight: 600;
+      cursor: pointer; color: #fff; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    }
+    .btn-green { background: var(--green); }
+    .btn-red { background: var(--red); }
+    .btn-blue { background: var(--blue); }
+    .btn-gold { background: #d97706; }
+    .btn-dark { background: var(--panel-2); border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+
+    .item-box {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    .photo-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .photo-strip img { width: 52px; height: 52px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .pill-on { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid #10b981; }
+    .pill-off { background: rgba(239,68,68,0.2); color: #f87171; border: 1px solid #ef4444; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; min-width: 720px; }
+    th { text-align: left; color: var(--gold); padding: 9px 8px; border-bottom: 1px solid var(--border); }
+    td { padding: 9px 8px; border-bottom: 1px solid #1e293b; vertical-align: top; }
+    .table-wrap { overflow-x: auto; }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 90;
+    }
+    .modal-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      width: 100%; max-width: 520px; padding: 18px; max-height: 90vh; overflow-y: auto;
+    }
+    .toast {
+      position: fixed; bottom: 18px; right: 18px; background: var(--green); color: #fff;
+      padding: 11px 16px; border-radius: 10px; font-weight: 600; display: none; z-index: 120;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <img id="admLogo" src="logo.png" alt="Logo" onerror="this.src='https://via.placeholder.com/40?text=GBT'">
+      <span>GEDE BALI <span style="color:#ef4444;">Trans</span> • Admin</span>
+    </div>
+    <a href="index.html" class="btn btn-dark btn-sm">Ke Beranda Pengunjung</a>
+  </div>
+
+  <div class="wrap">
+    <div>
+      <div style="color:var(--gold);font-size:0.75rem;font-weight:700;letter-spacing:0.08em;">PANEL KONTROL ADMIN</div>
+      <h1>Manajemen Layanan, Multi-Foto, Testimoni, Order & Notifikasi</h1>
+      <button class="btn btn-green btn-sm" onclick="exportOrdersCSV()">Download Semua Order (.csv)</button>
+    </div>
+
+    <!-- 1. PENGATURAN LOGO, 2 ADMIN WA, HARGA ANTAR & NOTIF KALENDER -->
+    <div class="card">
+      <h2>Pengaturan Logo, 2 Admin WhatsApp, Harga Antar & Kalender</h2>
+      <p class="muted">Atur logo, 2 nomor WhatsApp Admin, biaya pengantaran unit, dan pengingat kalender.</p>
+      <div class="grid-3">
+        <div class="field">
+          <label>Upload Logo Baru</label>
+          <input type="file" accept="image/*" id="logoFileInput" onchange="onLogoFile(event)">
+        </div>
+        <div class="field">
+          <label>Admin WhatsApp 1</label>
+          <input type="tel" id="waAdmin1">
+        </div>
+        <div class="field">
+          <label>Admin WhatsApp 2</label>
+          <input type="tel" id="waAdmin2">
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label>Biaya Antar Unit (Rp)</label>
+          <input type="number" id="deliveryFeeInput">
+        </div>
+        <div class="field">
+          <label>Notifikasi Kalender Admin</label>
+          <select id="calReminderSelect">
+            <option value="true">Aktif</option>
+            <option value="false">Nonaktif</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Waktu Pengingat</label>
+          <select id="calLeadInput">
+            <option value="H-1 (24 Jam Sebelum Jadwal)">H-1 (24 Jam Sebelum Jadwal)</option>
+            <option value="2 Jam Sebelum Jadwal">2 Jam Sebelum Jadwal</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-green" onclick="saveGeneralAdmin()">Simpan Pengaturan</button>
+    </div>
+
+    <!-- 2. UPLOAD LAYANAN BARU (MULTI FOTO > 2 FOTO) -->
+    <div class="card">
+      <h2>Upload Layanan Baru (Dukung Lebih dari 2 Foto)</h2>
+      <p class="muted">Pilih beberapa foto sekaligus (3, 4, atau lebih foto) agar galeri unit/paket di beranda lebih lengkap.</p>
+      <form onsubmit="addNewService(event)">
+        <div class="grid-2">
+          <div class="field">
+            <label>Nama Layanan</label>
+            <input type="text" id="srvName" required placeholder="Contoh: Paket Tour Nusa Penida">
+          </div>
+          <div class="field">
+            <label>Kategori Layanan</label>
+            <select id="srvCategory">
+              <option value="Tour">Paket Tour</option>
+              <option value="Mobil">Rental Mobil</option>
+              <option value="Motor">Rental Motor</option>
+              <option value="Antar Jemput">Antar Jemput Kantor/Sekolah</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label>Tarif Dasar (Rp)</label>
+            <input type="number" id="srvPrice" required placeholder="500000">
+          </div>
+          <div class="field">
+            <label>Biaya Antar Layanan (Rp)</label>
+            <input type="number" id="srvDelivery" value="50000">
+          </div>
+          <div class="field">
+            <label>Status Layanan</label>
+            <select id="srvActive">
+              <option value="true">Aktif</option>
+              <option value="false">Nonaktif</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Upload Foto Layanan (Bisa pilih lebih dari 2 foto)</label>
+          <input type="file" id="srvPhotosInput" accept="image/*" multiple>
+        </div>
+        <div class="field">
+          <label>Deskripsi</label>
+          <textarea id="srvDesc" rows="2" placeholder="Detail fasilitas & keunggulan layanan"></textarea>
+        </div>
+        <button type="submit" class="btn btn-blue">Tambah Layanan</button>
+      </form>
+    </div>
+
+    <!-- 3. DAFTAR LAYANAN: AKTIF / NONAKTIF & EDIT MULTI-FOTO -->
+    <div class="card">
+      <h2>Daftar Layanan (Aktif / Nonaktifkan & Kelola Foto)</h2>
+      <p class="muted">Aktifkan atau nonaktifkan Paket Tour, Rental Mobil, Rental Motor, atau Antar Jemput Kantor/Sekolah, serta edit harga & tambah foto.</p>
+      <div id="serviceListContainer"></div>
+    </div>
+
+    <!-- 4. FILTER TESTIMONI LAYAK TAMPIL DI BERANDA -->
+    <div class="card">
+      <h2>Moderasi & Filter Testimoni Beranda</h2>
+      <p class="muted">Tentukan testimoni pelanggan mana yang layak ditampilkan di beranda atau disembunyikan.</p>
+      <div id="testimonialFilterContainer"></div>
+    </div>
+
+    <!-- 5. DATA ORDERAN MASUK + NOTIF WA, EMAIL & KALENDER -->
+    <div class="card">
+      <h2>Data Orderan Masuk (Notif WhatsApp, Email & Kalender)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No Order</th>
+              <th>Pelanggan</th>
+              <th>Layanan & Estimasi</th>
+              <th>Harga</th>
+              <th>Notifikasi</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT LAYANAN & MULTI FOTO -->
+  <div class="modal-bg" id="editSrvModal">
+    <div class="modal-card">
+      <h2>Edit Layanan & Multi-Foto</h2>
+      <input type="hidden" id="editId">
+      <div class="field">
+        <label>Nama Layanan</label>
+        <input type="text" id="editName">
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Kategori</label>
+          <select id="editCategory">
+            <option value="Tour">Paket Tour</option>
+            <option value="Mobil">Rental Mobil</option>
+            <option value="Motor">Rental Motor</option>
+            <option value="Antar Jemput">Antar Jemput Kantor/Sekolah</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Status</label>
+          <select id="editActive">
+            <option value="true">Aktif</option>
+            <option value="false">Nonaktif</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Tarif Dasar (Rp)</label>
+          <input type="number" id="editPrice">
+        </div>
+        <div class="field">
+          <label>Biaya Antar (Rp)</label>
+          <input type="number" id="editDelivery">
+        </div>
+      </div>
+      <div class="field">
+        <label>Tambah Foto Baru (Bisa > 2 foto)</label>
+        <input type="file" id="editAddPhotosInput" accept="image/*" multiple>
+      </div>
+      <div class="field">
+        <label>Deskripsi</label>
+        <textarea id="editDesc" rows="2"></textarea>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn btn-dark" onclick="closeEditModal()">Batal</button>
+        <button class="btn btn-green" onclick="saveEditService()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox">Tersimpan</div>
+
+  <script src="config.js"></script>
+  <script src="store.js"></script>
+  <script src="whatsapp-order.js"></script>
+  <script>
+    let pendingLogoData = "";
+
+    function notify(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.style.display = "block";
+      setTimeout(() => { box.style.display = "none"; }, 2600);
+    }
+
+    function readFilesAsDataURLs(fileList) {
+      if (!fileList || !fileList.length) return Promise.resolve([]);
+      return Promise.all(Array.from(fileList).map(file => new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => resolve("");
+        reader.readAsDataURL(file);
+      }))).then(arr => arr.filter(Boolean));
+    }
+
+    function onLogoFile(e) {
+      readFilesAsDataURLs(e.target.files).then(urls => {
+        if (urls[0]) {
+          pendingLogoData = urls[0];
+          document.getElementById("admLogo").src = pendingLogoData;
+        }
+      });
+    }
+
+    function saveGeneralAdmin() {
+      const s = GBTStore.getSettings();
+      const wa1 = document.getElementById("waAdmin1").value.replace(/[^0-9]/g, "") || "6287830373084";
+      const wa2 = document.getElementById("waAdmin2").value.replace(/[^0-9]/g, "") || "6281999846279";
+      const nextAdmins = [
+        { ...(s.admins[0] || { id: "admin_1", name: "Admin 1", active: true }), phone: wa1 },
+        { ...(s.admins[1] || { id: "admin_2", name: "Admin 2", active: true }), phone: wa2 }
+      ];
+      GBTStore.saveSettings({
+        logo: pendingLogoData || s.logo,
+        admins: nextAdmins,
+        deliveryFee: Number(document.getElementById("deliveryFeeInput").value || 0),
+        calendarReminderEnabled: document.getElementById("calReminderSelect").value === "true",
+        calendarReminderLead: document.getElementById("calLeadInput").value
+      });
+      notify("Pengaturan admin disimpan");
+    }
+
+    async function addNewService(e) {
+      e.preventDefault();
+      const photos = await readFilesAsDataURLs(document.getElementById("srvPhotosInput").files);
+      const list = GBTStore.getServices();
+      list.unshift({
+        id: "srv-" + Date.now(),
+        name: document.getElementById("srvName").value.trim(),
+        category: document.getElementById("srvCategory").value,
+        basePrice: Number(document.getElementById("srvPrice").value || 0),
+        deliveryFee: Number(document.getElementById("srvDelivery").value || 0),
+        active: document.getElementById("srvActive").value === "true",
+        description: document.getElementById("srvDesc").value.trim(),
+        photos
+      });
+      GBTStore.saveServices(list);
+      e.target.reset();
+      renderServices();
+      notify("Layanan baru ditambahkan");
+    }
+
+    function toggleService(id) {
+      const list = GBTStore.getServices().map(item => item.id === id ? { ...item, active: !item.active } : item);
+      GBTStore.saveServices(list);
+      renderServices();
+      notify("Status layanan diperbarui");
+    }
+
+    function openEditModal(id) {
+      const srv = GBTStore.getServices().find(x => x.id === id);
+      if (!srv) return;
+      document.getElementById("editId").value = srv.id;
+      document.getElementById("editName").value = srv.name;
+      document.getElementById("editCategory").value = srv.category;
+      document.getElementById("editActive").value = String(srv.active !== false);
+      document.getElementById("editPrice").value = srv.basePrice;
+      document.getElementById("editDelivery").value = srv.deliveryFee || 0;
+      document.getElementById("editDesc").value = srv.description || "";
+      document.getElementById("editAddPhotosInput").value = "";
+      document.getElementById("editSrvModal").style.display = "flex";
+    }
+
+    function closeEditModal() {
+      document.getElementById("editSrvModal").style.display = "none";
+    }
+
+    async function saveEditService() {
+      const id = document.getElementById("editId").value;
+      const addedPhotos = await readFilesAsDataURLs(document.getElementById("editAddPhotosInput").files);
+      const list = GBTStore.getServices().map(item => {
+        if (item.id !== id) return item;
+        const mergedPhotos = [...(item.photos || []), ...addedPhotos];
+        return {
+          ...item,
+          name: document.getElementById("editName").value.trim(),
+          category: document.getElementById("editCategory").value,
+          active: document.getElementById("editActive").value === "true",
+          basePrice: Number(document.getElementById("editPrice").value || 0),
+          deliveryFee: Number(document.getElementById("editDelivery").value || 0),
+          description: document.getElementById("editDesc").value.trim(),
+          photos: mergedPhotos
+        };
+      });
+      GBTStore.saveServices(list);
+      closeEditModal();
+      renderServices();
+      notify("Perubahan layanan disimpan");
+    }
+
+    function renderServices() {
+      const container = document.getElementById("serviceListContainer");
+      const list = GBTStore.getServices();
+      container.innerHTML = list.map(s => {
+        const isOn = s.active !== false;
+        const photos = Array.isArray(s.photos) ? s.photos : [];
+        return `
+          <div class="item-box">
+            <div style="flex:1;min-width:240px;">
+              <div style="font-weight:700;">${s.name} <span class="pill ${isOn ? 'pill-on' : 'pill-off'}">${isOn ? 'Aktif' : 'Nonaktif'}</span></div>
+              <div style="font-size:0.8rem;color:var(--muted);margin-top:3px;">Kategori: ${s.category} • Tarif: ${formatRupiah(s.basePrice)} • Jumlah Foto: ${photos.length}</div>
+              ${photos.length ? `<div class="photo-strip">${photos.map(p => `<img src="${p}" alt="Foto">`).join("")}</div>` : ""}
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <button class="btn ${isOn ? 'btn-red' : 'btn-green'} btn-sm" onclick="toggleService('${s.id}')">${isOn ? 'Nonaktifkan' : 'Aktifkan'}</button>
+              <button class="btn btn-blue btn-sm" onclick="openEditModal('${s.id}')">Edit & Foto</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleTestimonialHome(id) {
+      const list = GBTStore.getTestimonials().map(t => t.id === id ? { ...t, showOnHome: t.showOnHome === false ? true : false } : t);
+      GBTStore.saveTestimonials(list);
+      renderTestimonialsFilter();
+      notify("Status tampil testimoni di beranda diperbarui");
+    }
+
+    function renderTestimonialsFilter() {
+      const container = document.getElementById("testimonialFilterContainer");
+      const list = GBTStore.getTestimonials();
+      if (!list.length) {
+        container.innerHTML = `<div class="muted">Belum ada data testimoni.</div>`;
+        return;
+      }
+      container.innerHTML = list.map(t => {
+        const shown = t.showOnHome !== false;
+        return `
+          <div class="item-box">
+            <div style="flex:1;min-width:240px;">
+              <div style="font-weight:700;">${t.name} <span style="color:var(--muted);font-size:0.78rem;">(${t.category || 'Umum'})</span> <span class="pill ${shown ? 'pill-on' : 'pill-off'}">${shown ? 'Tampil di Beranda' : 'Disembunyikan'}</span></div>
+              <div style="font-size:0.84rem;margin-top:4px;">"${t.comment}"</div>
+              ${t.photo ? `<div class="photo-strip"><img src="${t.photo}" alt="Foto Testimoni"></div>` : ""}
+            </div>
+            <div>
+              <button class="btn ${shown ? 'btn-red' : 'btn-green'} btn-sm" onclick="toggleTestimonialHome('${t.id}')">${shown ? 'Sembunyikan' : 'Tampilkan di Beranda'}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderOrders() {
+      const tbody = document.getElementById("ordersTbody");
+      const orders = GBTStore.getOrders();
+      tbody.innerHTML = orders.map((o, i) => `
+        <tr>
+          <td><b>${o.noOrder}</b>${o.kodeBook ? `<br><span style="color:var(--gold);font-size:0.75rem;">Book: ${o.kodeBook}</span>` : ""}</td>
+          <td><b>${o.nama}</b><br><span style="color:var(--muted);">${o.noWhatsApp}</span><br><span style="color:#60a5fa;font-size:0.75rem;">${o.emailCustomer || "-"}</span></td>
+          <td><b>${o.jenisLayanan}</b><br><span style="color:var(--muted);font-size:0.78rem;">${o.tanggalMulai} s/d ${o.tanggalSelesai || o.tanggalMulai}</span>${o.alamat ? `<br><span style="font-size:0.75rem;">Alamat: ${o.alamat}</span>` : ""}</td>
+          <td><b>${formatRupiah(o.harga)}</b></td>
+          <td>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button class="btn btn-green btn-sm" onclick="waCust(${i})">WA</button>
+              <button class="btn btn-blue btn-sm" onclick="emailCust(${i})">Email</button>
+              <button class="btn btn-gold btn-sm" onclick="calCust(${i})">Kalender</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function waCust(i) {
+      const o = GBTStore.getOrders()[i];
+      if (!o) return;
+      let hp = String(o.noWhatsApp || "").replace(/[^0-9]/g, "");
+      if (hp.startsWith("0")) hp = "62" + hp.slice(1);
+      const msg = encodeURIComponent(`Halo Kak ${o.nama}, info dari Admin GEDE BALI Trans untuk pesanan ${o.noOrder} (${o.jenisLayanan}).`);
+      window.open(`https://wa.me/${hp}?text=${msg}`, "_blank");
+    }
+
+    function emailCust(i) {
+      const o = GBTStore.getOrders()[i];
+      if (!o || !o.emailCustomer || !o.emailCustomer.includes("@")) {
+        alert("Email customer belum tersedia.");
+        return;
+      }
+      sendCustomerEmailNotification(o).then(res => {
+        if (res.ok) {
+          notify("Notifikasi email terkirim ke " + o.emailCustomer);
+        } else {
+          const subj = encodeURIComponent(`Konfirmasi Pesanan ${o.noOrder} - GEDE BALI Trans`);
+          const body = encodeURIComponent(`Halo ${o.nama},
+
+Pesanan ${o.noOrder} (${o.jenisLayanan}) sedang diproses oleh Admin GEDE BALI Trans.
+Terima kasih.`);
+          window.open(`mailto:${encodeURIComponent(o.emailCustomer)}?subject=${subj}&body=${body}`, "_blank");
+        }
+      });
+    }
+
+    function calCust(i) {
+      const o = GBTStore.getOrders()[i];
+      if (!o) return;
+      openCalendarEventForOrder(o);
+    }
+
+    function exportOrdersCSV() {
+      const orders = GBTStore.getOrders();
+      const head = ["No Order", "Tanggal Order", "Nama", "No WA", "Email", "Layanan", "Mulai", "Selesai", "Harga", "Alamat", "Kode Book"];
+      const rows = orders.map(o => [o.noOrder, o.tanggalOrder, o.nama, o.noWhatsApp, o.emailCustomer, o.jenisLayanan, o.tanggalMulai, o.tanggalSelesai, o.harga, o.alamat, o.kodeBook].map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(","));
+      const blob = new Blob([[head.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Order_GedeBaliTrans.csv";
+      a.click();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const s = GBTStore.getSettings();
+      document.getElementById("admLogo").src = s.logo || "logo.png";
+      document.getElementById("waAdmin1").value = s.admins[0]?.phone || "";
+      document.getElementById("waAdmin2").value = s.admins[1]?.phone || "";
+      document.getElementById("deliveryFeeInput").value = s.deliveryFee ?? 50000;
+      document.getElementById("calReminderSelect").value = String(s.calendarReminderEnabled !== false);
+      document.getElementById("calLeadInput").value = s.calendarReminderLead || "H-1 (24 Jam Sebelum Jadwal)";
+      renderServices();
+      renderTestimonialsFilter();
+      renderOrders();
+    });
+  </script>
+</body>
+</html>
