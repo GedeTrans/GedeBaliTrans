@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GEDE BALI Trans - Tour Travel, Rental Mobil, Rental Motor & Antar Jemput</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    :root {
+      --bg-dark: #060911;
+      --bg-card: #0e1525;
+      --bg-card-2: #141e33;
+      --border-soft: rgba(148, 163, 184, 0.18);
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --accent-red: #dc2626;
+      --accent-gold: #f59e0b;
+      --accent-emerald: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+    }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(6, 9, 17, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .nav-brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent-gold);
+      background: #ffffff;
+    }
+
+    .nav-brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-brand-title span {
+      color: var(--accent-red);
+    }
+
+    .nav-brand-sub {
+      font-size: 0.74rem;
+      color: var(--accent-gold);
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+    }
+
+    .nav-menu a {
+      color: var(--text-main);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.2s ease;
+    }
+
+    .nav-menu a:hover {
+      color: var(--accent-gold);
+    }
+
+    .nav-menu a.admin-badge {
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--accent-gold);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+
+    .page-wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .hero-box {
+      background: radial-gradient(circle at top right, rgba(220, 38, 38, 0.22), rgba(14, 21, 37, 0.96) 60%);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 26px 22px;
+      margin-bottom: 24px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent-gold);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .hero-box h1 {
+      margin: 0 0 8px;
+      font-size: 1.55rem;
+      line-height: 1.25;
+    }
+
+    .hero-box p {
+      margin: 0 0 16px;
+      color: var(--text-sub);
+      font-size: 0.92rem;
+      max-width: 760px;
+    }
+
+    .btn-primary {
+      background: var(--accent-red);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-success {
+      background: var(--accent-emerald);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-info {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 26px 0 14px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 1.22rem;
+    }
+
+    .section-heading span {
+      color: var(--text-sub);
+      font-size: 0.82rem;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 16px;
+    }
+
+    .service-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .service-card img.thumb {
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .cat-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .card-title {
+      margin: 6px 0 4px;
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--text-sub);
+    }
+
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .card-price {
+      font-weight: 800;
+      color: #34d399;
+      font-size: 0.98rem;
+    }
+
+    .panel-box {
+      margin-top: 26px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .panel-box h2 {
+      margin: 0 0 6px;
+      font-size: 1.18rem;
+    }
+
+    .panel-sub {
+      margin: 0 0 14px;
+      color: var(--text-sub);
+      font-size: 0.85rem;
+    }
+
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border-soft);
+      background: #070c16;
+      color: var(--text-main);
+      font-size: 0.9rem;
+    }
+
+    .testi-item {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .ai-stream {
+      display: flex;
+      flex-direction: column;
+      max-height: 280px;
+      overflow-y: auto;
+      padding: 10px;
+      background: #070c16;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar" id="beranda">
+    <a href="#beranda" class="nav-brand">
+      <img src="logo.png" alt="Logo GEDE BALI Trans" class="brand-logo" onerror="this.src='https://via.placeholder.com/40?text=GBT'" />
+      <div>
+        <div class="nav-brand-title">GEDE BALI <span>Trans</span></div>
+        <div class="nav-brand-sub">Melangkah Demi Masa Depan</div>
+      </div>
+    </a>
+    <nav class="nav-menu">
+      <a href="#beranda">Beranda</a>
+      <a href="#layanan">Layanan</a>
+      <a href="#bookingModal">Booking</a>
+      <a href="#testimoni">Testimoni</a>
+      <a href="#aiChatWidget">Asisten AI</a>
+      <a href="admin.html" class="admin-badge">Panel Admin</a>
+    </nav>
+  </header>
+
+  <main class="page-wrap">
+    <section class="hero-box">
+      <span class="hero-tag">BALI • TOUR & TRAVEL • RENTAL MOBIL & MOTOR • ANTAR JEMPUT</span>
+      <h1>GEDE BALI Trans — Perjalanan Nyaman & Terpercaya di Bali</h1>
+      <p>Layanan paket tour wisata, sewa mobil dan motor (per jam, harian, mingguan, bulanan), serta antar jemput rutin kantor maupun anak sekolah.</p>
+      <a href="#bookingModal" class="btn-primary">Pesan Sekarang</a>
+    </section>
+
+    <section id="layanan">
+      <div class="section-heading">
+        <h2>Layanan Kami</h2>
+        <span>Pilih unit atau paket perjalanan sesuai kebutuhan</span>
+      </div>
+      <div id="serviceCardsGrid" class="cards-grid"></div>
+    </section>
+
+    <section id="bookingModal" class="panel-box">
+      <h2>Formulir Booking & Reservasi</h2>
+      <p class="panel-sub">Lengkapi data pesanan Anda; pesan akan otomatis tersusun rapi ke WhatsApp Admin.</p>
+      <form id="bookingForm">
+        <div class="form-row-3">
+          <div>
+            <label>Nama Lengkap</label>
+            <input type="text" name="nama" placeholder="Nama lengkap Anda" required />
+          </div>
+          <div>
+            <label>No WhatsApp</label>
+            <input type="tel" name="whatsapp" placeholder="08xxxxxxxxxx" required />
+          </div>
+          <div>
+            <label>Email Customer (untuk notif admin)</label>
+            <input type="email" name="email" placeholder="nama@email.com" />
+          </div>
+        </div>
+
+        <div class="form-row-3">
+          <div>
+            <label>Jenis Layanan</label>
+            <select name="layanan" id="modalServiceName"></select>
+          </div>
+          <div>
+            <label>Tipe Durasi</label>
+            <select name="durasi" id="durasiSelect">
+              <option value="per jam">Per Jam</option>
+              <option value="harian" selected>Harian</option>
+              <option value="mingguan">Mingguan</option>
+              <option value="bulanan">Bulanan</option>
+            </select>
+          </div>
+          <div>
+            <label>Estimasi Harga</label>
+            <input type="text" name="harga" id="modalTotalPrice" value="Rp 450.000" />
+          </div>
+        </div>
+
+        <div class="form-row-3">
+          <div>
+            <label>Alamat Antar (jika pakai antar)</label>
+            <input type="text" name="alamat" placeholder="Contoh: Bandara / Hotel / Rumah" />
+          </div>
+          <div>
+            <label>Kode Book (opsional)</label>
+            <input type="text" name="kode_book" placeholder="Contoh: BK-2026" />
+          </div>
+          <div>
+            <label>Admin WhatsApp Tujuan</label>
+            <select name="admin" id="pilihAdminWA">
+              <option value="6287830373084">Admin 1 - Gede Bali Trans</option>
+              <option value="6281999846279">Admin 2 - Reservasi & CS</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-success">Kirim ke WhatsApp</button>
+      </form>
+    </section>
+
+    <section id="testimoni" class="panel-box">
+      <h2>Testimoni Pelanggan</h2>
+      <p class="panel-sub">Ulasan perjalanan pelanggan yang tampil di beranda serta formulir kirim pengalaman baru.</p>
+      <div id="publicTestimonialsGrid" class="cards-grid" style="margin-bottom: 16px;"></div>
+      <form id="testimonialForm">
+        <div class="form-row-2">
+          <div>
+            <label>Nama Pelanggan</label>
+            <input type="text" name="nama_testi" placeholder="Nama Anda" required />
+          </div>
+          <div>
+            <label>Kategori Layanan</label>
+            <select name="kategori_testi">
+              <option value="Paket Tour Travel">Paket Tour Travel</option>
+              <option value="Rental Mobil">Rental Mobil</option>
+              <option value="Rental Motor">Rental Motor</option>
+              <option value="Antar Jemput Kantor / Anak Sekolah">Antar Jemput Kantor / Anak Sekolah</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom: 12px;">
+          <label>Komentar / Pengalaman</label>
+          <textarea name="komentar_testi" rows="2" placeholder="Ceritakan pengalaman Anda menggunakan layanan GEDE BALI Trans..." required></textarea>
+        </div>
+        <button type="submit" class="btn-info">Kirim Testimoni</button>
+      </form>
+    </section>
+
+    <section id="aiChatWidget" class="panel-box">
+      <h2>Asisten AI GEDE BALI Trans</h2>
+      <p class="panel-sub">Tanya seputar paket tour, durasi sewa, antar unit, antar jemput, atau rekomendasi perjalanan di Bali.</p>
+      <div class="chat-body ai-stream">
+        <div class="gbt-bubble-ai">Halo! Ada yang bisa saya bantu hari ini seputar paket tour, rental mobil/motor, antar jemput kantor/sekolah, atau rencana perjalanan di Bali?</div>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <input type="text" placeholder="Ketik pertanyaan Anda (Bahasa Indonesia / English / Basa Bali)..." />
+        <button type="button" class="btn-primary">Kirim</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="store.js"></script>
+  <script src="whatsapp-order.js"></script>
+  <script src="ai-assistant.js"></script>
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const grid = document.getElementById("serviceCardsGrid");
+      const selectSrv = document.getElementById("modalServiceName");
+      const priceInput = document.getElementById("modalTotalPrice");
+      const activeList = GBTStore.getServices().filter(s => s.active !== false);
+
+      if (grid) {
+        grid.innerHTML = activeList.map(s => {
+          const thumb = (Array.isArray(s.photos) && s.photos[0]) ? s.photos[0] : "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=900&q=80";
+          return `
+            <div class="service-card">
+              <div>
+                <img src="${thumb}" alt="${s.name}" class="thumb" />
+                <div style="margin-top: 8px;"><span class="cat-pill">${s.category}</span></div>
+                <h3 class="card-title">${s.name}</h3>
+                <p class="card-desc">${s.description || ""}</p>
+              </div>
+              <div class="card-foot">
+                <span class="card-price">${formatRupiah(s.basePrice)}</span>
+                <button type="button" class="btn-primary" style="padding: 7px 13px; font-size: 0.82rem;" onclick="pilihLayananBooking('${s.name.replace(/'/g, "\\'")}', ${s.basePrice})">Pilih</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      if (selectSrv) {
+        selectSrv.innerHTML = activeList.map(s => `<option value="${s.name}">${s.name}</option>`).join("");
+        if (activeList[0] && priceInput) priceInput.value = formatRupiah(activeList[0].basePrice);
+        selectSrv.addEventListener("change", () => {
+          const found = activeList.find(x => x.name === selectSrv.value);
+          if (found && priceInput) priceInput.value = formatRupiah(found.basePrice);
+        });
+      }
+
+      renderPublicTestimonials();
+    });
+
+    function pilihLayananBooking(name, price) {
+      const selectSrv = document.getElementById("modalServiceName");
+      const priceInput = document.getElementById("modalTotalPrice");
+      if (selectSrv) selectSrv.value = name;
+      if (priceInput) priceInput.value = formatRupiah(price);
+      document.getElementById("bookingModal")?.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function renderPublicTestimonials() {
+      const tGrid = document.getElementById("publicTestimonialsGrid");
+      if (!tGrid) return;
+      const approved = GBTStore.getTestimonials().filter(t => t.showOnHome !== false);
+      tGrid.innerHTML = approved.map(t => `
+        <div class="testi-item">
+          <div style="font-weight: 700;">${t.name} <span style="font-size: 0.76rem; color: var(--accent-gold);">• ${t.category || "Pelanggan"}</span></div>
+          <p style="margin: 6px 0; font-size: 0.85rem; color: #e2e8f0;">"${t.comment}"</p>
+          ${t.photo ? `<img src="${t.photo}" alt="Foto Testimoni" style="width: 100%; max-height: 140px; object-fit: cover; border-radius: 8px; margin-top: 6px;" />` : ""}
+          <div style="font-size: 0.74rem; color: var(--text-sub);">${t.date || ""}</div>
+        </div>
+      `).join("");
+    }
+  </script>
+</body>
+</html>
