@@ -38,5 +38,5 @@ const CONFIG = {
   },
 
   // PIN LOGIN HALAMAN ADMIN
-  ADMIN_PIN: "202688"
+  ADMIN_PIN: "Admin1234"
 };
