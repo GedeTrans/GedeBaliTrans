@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GEDE BALI Trans | Transportasi & Wisata Bali</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+</head>
+<body>
+
+  <!-- TOP NAVBAR SEPERTI SCREENSHOT -->
+  <header class="topbar">
+    <div class="topbar-main">
+      <a href="#beranda" class="brand-group">
+        <div class="brand-avatar">GB</div>
+        <span class="brand-name">GEDE BALI Trans</span>
+      </a>
+      <nav class="top-nav">
+        <a href="#beranda">Beranda</a>
+        <a href="#layanan">Produk &amp; Layanan</a>
+        <a href="#portofolio">Portofolio</a>
+        <a href="#galeri">Galeri</a>
+        <a href="#tentang">Tentang</a>
+        <a href="#testimoni">Testimoni</a>
+      </nav>
+    </div>
+    <div class="topbar-sub">
+      <a href="#layanan" class="btn-pill-dark">Kategori Layanan ▾</a>
+      <a href="#layanan" class="btn-pill-green">Konsultasi Gratis</a>
+      <a href="admin.html" class="btn-pill-dark">Admin</a>
+    </div>
+  </header>
+
+  <!-- HERO SECTION SEPERTI SCREENSHOT -->
+  <section id="beranda" class="hero-wrap reveal">
+    <div class="hero-inner">
+      <div class="hero-badge">👑 Exclusive Transport &amp; Tour Service in Bali</div>
+      <h1 class="hero-title-main">GEDE BALI Trans</h1>
+      <div class="hero-title-sub">Melangkah Demi Masa Depan</div>
+      <p class="hero-desc">
+        Layanan Transportasi Eksklusif &amp; Wisata Pulau Dewata Bali — Paket Tour Travel, Rental Mobil &amp; Motor (Per Jam hingga Bulanan), serta Antar Jemput Rutin Kantor &amp; Anak Sekolah dengan Standar Kenyamanan Premium.
+      </p>
+      <div class="hero-actions">
+        <a href="#layanan" class="btn btn-red">🛍 Jelajahi Produk &amp; Layanan</a>
+        <a href="#portofolio" class="btn btn-dark-outline">📋 Lihat Portofolio &amp; Jejak Layanan</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUK & LAYANAN -->
+  <section id="layanan" class="page-section reveal">
+    <div class="sec-kicker">PRODUK &amp; LAYANAN UNGGULAN</div>
+    <h2 class="sec-heading">Semua Produk &amp; Layanan GEDE BALI Trans</h2>
+    <p class="sec-sub">
+      Isi tanggal estimasi langsung pada kartu layanan untuk cek perkiraan hari &amp; tarif, lalu klik tombol pesan untuk melengkapi detail order.
+    </p>
+
+    <div class="filter-box">
+      <input type="text" id="searchInput" class="filter-search" placeholder="Cari unit/paket (contoh: Ava..." oninput="renderServices()" />
+      <div class="filter-pills" id="categoryPills"></div>
+      <select id="sortSelect" class="filter-sort" onchange="renderServices()">
+        <option value="rec">Urutan Rekomendasi</option>
+        <option value="low">Harga Terendah</option>
+        <option value="high">Harga Tertinggi</option>
+      </select>
+    </div>
+
+    <div class="cards-grid" id="servicesGrid"></div>
+  </section>
+
+  <!-- PORTOFOLIO -->
+  <section id="portofolio" class="page-section reveal">
+    <div class="sec-kicker">JEJAK LAYANAN &amp; PENGALAMAN</div>
+    <h2 class="sec-heading">Portofolio GEDE BALI Trans</h2>
+    <p class="sec-sub">
+      Dokumentasi perjalanan tour, sewa unit kendaraan, dan layanan antar jemput rutin pelanggan di Bali.
+    </p>
+    <div class="media-grid" id="portfolioGrid"></div>
+  </section>
+
+  <!-- GALERI -->
+  <section id="galeri" class="page-section reveal">
+    <div class="sec-kicker">DOKUMENTASI VISUAL</div>
+    <h2 class="sec-heading">Galeri Wisata &amp; Armada</h2>
+    <p class="sec-sub">
+      Cuplikan destinasi wisata Bali dan kondisi unit armada yang siap melayani perjalanan Anda.
+    </p>
+    <div class="media-grid" id="galleryGrid"></div>
+  </section>
+
+  <!-- TENTANG KAMI -->
+  <section id="tentang" class="page-section reveal">
+    <div class="panel-card" style="max-width:860px;margin:0 auto;text-align:center;">
+      <div class="sec-kicker">TENTANG GEDE BALI TRANS</div>
+      <h2 class="sec-heading" style="margin-bottom:10px;">Perjalanan Nyaman &amp; Terpercaya di Bali</h2>
+      <p style="color:var(--text-secondary);font-size:0.86rem;">
+        Melayani area Badung, Denpasar, Bandara Ngurah Rai, serta destinasi wisata di seluruh Bali untuk kebutuhan wisata keluarga, sewa mobil/motor, dan antar jemput rutin kantor maupun anak sekolah.
+      </p>
+    </div>
+  </section>
+
+  <!-- TESTIMONI PELANGGAN -->
+  <section id="testimoni" class="page-section reveal">
+    <div class="sec-kicker">ULASAN ASLI PELANGGAN</div>
+    <h2 class="sec-heading">Testimoni Pelanggan</h2>
+    <p class="sec-sub">
+      Kirim ulasan Anda (upload foto bersifat opsional / boleh tanpa foto). Testimoni yang tampil di beranda telah melalui filter Admin.
+    </p>
+
+    <div class="testi-grid">
+      <div class="panel-card">
+        <h3 style="font-size:1rem;margin-bottom:4px;">Tulis Testimoni</h3>
+        <p style="color:var(--text-secondary);font-size:0.78rem;margin-bottom:14px;">
+          Foto perjalanan opsional (boleh dikosongkan).
+        </p>
+        <form id="testiForm" onsubmit="submitTestimonial(event)">
+          <div class="fg">
+            <label>Nama Lengkap *</label>
+            <input type="text" id="testiName" class="fc" placeholder="Nama Anda" required />
+          </div>
+          <div class="fg-2">
+            <div class="fg">
+              <label>Layanan yang Digunakan *</label>
+              <select id="testiCategory" class="fc" required>
+                <option value="Tour Travel">Tour Travel</option>
+                <option value="Rental Mobil">Rental Mobil</option>
+                <option value="Rental Motor">Rental Motor</option>
+                <option value="Antar Jemput Kantor / Anak Sekolah">Antar Jemput Kantor / Anak Sekolah</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label>Rating</label>
+              <select id="testiRating" class="fc">
+                <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+                <option value="4">⭐⭐⭐⭐ (4/5)</option>
+                <option value="3">⭐⭐⭐ (3/5)</option>
+              </select>
+            </div>
+          </div>
+          <div class="fg">
+            <label>Upload Foto (Opsional)</label>
+            <input type="file" id="testiPhoto" class="fc" accept="image/*" />
+          </div>
+          <div class="fg">
+            <label>Komentar / Testimoni *</label>
+            <textarea id="testiComment" class="fc" rows="3" placeholder="Bagikan pengalaman perjalanan Anda..." required></textarea>
+          </div>
+          <button type="submit" id="btnSubmitTesti" class="btn btn-red" style="width:100%;">Kirim Testimoni</button>
+        </form>
+      </div>
+
+      <div class="panel-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 style="font-size:1rem;">Testimoni Pilihan di Beranda</h3>
+          <span class="pill-on">Terverifikasi Admin</span>
+        </div>
+        <div class="testi-feed" id="publicTestiList"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 <strong>GEDE BALI Trans</strong> — Bali, Indonesia.</p>
+  </footer>
+
+  <!-- MODAL PEMESANAN LAYANAN -->
+  <div class="modal-bg" id="bookingModal">
+    <div class="modal-box">
+      <button type="button" class="modal-x" onclick="closeBookingModal()">✕</button>
+      <span class="pill-on" id="modalCatBadge" style="margin-bottom:6px;">Tour Travel</span>
+      <h3 id="modalSrvTitle" style="font-size:1.15rem;margin-bottom:10px;">Nama Layanan</h3>
+
+      <div class="gal-stage">
+        <img id="modalMainImg" src="" alt="Foto Layanan" />
+        <button type="button" class="gal-btn prev" onclick="slideModalPhoto(-1)">‹</button>
+        <button type="button" class="gal-btn next" onclick="slideModalPhoto(1)">›</button>
+      </div>
+      <div class="gal-strip" id="modalThumbs"></div>
+      <p id="modalSrvDesc" style="color:var(--text-secondary);font-size:0.8rem;margin-bottom:12px;"></p>
+
+      <form id="bookingForm" onsubmit="submitBooking(event)">
+        <div class="fg-2">
+          <div class="fg">
+            <label>Nama Lengkap *</label>
+            <input type="text" id="bookName" class="fc" placeholder="Nama lengkap pemesan" required />
+          </div>
+          <div class="fg">
+            <label>No WhatsApp *</label>
+            <input type="tel" id="bookWa" class="fc" placeholder="0812xxxxxxxx" required />
+          </div>
+        </div>
+
+        <div class="fg-2">
+          <div class="fg">
+            <label>Email Customer (Untuk Notif Email) *</label>
+            <input type="email" id="bookEmail" class="fc" placeholder="email@contoh.com" required />
+          </div>
+          <div class="fg">
+            <label>Jenis Durasi / Paket *</label>
+            <select id="bookDurationType" class="fc" onchange="recalculateBooking()">
+              <option value="Harian">Harian</option>
+              <option value="Mingguan">Mingguan</option>
+              <option value="Bulanan">Bulanan</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="fg-2">
+          <div class="fg">
+            <label>Estimasi Dari Tanggal *</label>
+            <input type="date" id="bookStartDate" class="fc" onchange="recalculateBooking()" required />
+          </div>
+          <div class="fg">
+            <label>Sampai Tanggal *</label>
+            <input type="date" id="bookEndDate" class="fc" onchange="recalculateBooking()" required />
+          </div>
+        </div>
+
+        <div class="fg" id="monthlyDetailWrap" style="display:none;background:rgba(245,158,11,0.08);padding:10px;border-radius:8px;border:1px solid rgba(245,158,11,0.3);">
+          <label style="color:#fbbf24;">Detail Jam, Hari &amp; Tanggal (Paket Bulanan) *</label>
+          <input type="text" id="bookMonthlyDetail" class="fc" placeholder="Contoh: Senin-Jumat, Jam 07.00 & 15.30 WITA, tgl 1 s/d 30" />
+        </div>
+
+        <div class="fg-2">
+          <div class="fg">
+            <label>Opsi Pengantaran</label>
+            <select id="bookDeliveryOpt" class="fc" onchange="recalculateBooking()">
+              <option value="Ambil Sendiri">Ambil Sendiri</option>
+              <option value="Antar ke Lokasi">Antar ke Lokasi</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Tujuan WhatsApp Admin</label>
+            <select id="bookAdminTarget" class="fc"></select>
+          </div>
+        </div>
+
+        <div class="fg" id="deliveryAddressWrap" style="display:none;">
+          <label>Alamat Pengantaran *</label>
+          <input type="text" id="bookAddress" class="fc" placeholder="Masukkan alamat lengkap pengantaran..." />
+        </div>
+
+        <div class="price-summary">
+          <div class="ps-row">
+            <span>Estimasi Durasi</span>
+            <span id="previewDurationText">1 Hari</span>
+          </div>
+          <div class="ps-row">
+            <span>Tarif Layanan</span>
+            <span id="previewBasePrice">Rp 0</span>
+          </div>
+          <div class="ps-row">
+            <span>Biaya Antar</span>
+            <span id="previewDeliveryPrice">Rp 0</span>
+          </div>
+          <div class="ps-row grand">
+            <span>Total Harga</span>
+            <span id="previewTotalPrice">Rp 0</span>
+          </div>
+        </div>
+
+        <button type="submit" id="btnSubmitBooking" class="btn btn-green" style="width:100%;padding:11px;">
+          Kirim Pesanan ke WhatsApp Admin
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- FLOATING AI ASSISTANT SEPERTI SCREENSHOT -->
+  <button type="button" class="ai-trigger" onclick="toggleAI()">✨ Asisten AI Bali</button>
+  <div class="ai-panel" id="aiPanel">
+    <div class="ai-head">
+      <div>
+        <strong style="font-size:0.86rem;display:block;">Asisten AI GEDE BALI Trans</strong>
+        <small style="color:#4ade80;font-size:0.7rem;">● Luwes • ID / Basa Bali / English / Multi-Bahasa</small>
+      </div>
+      <button type="button" onclick="toggleAI()" style="background:none;border:none;color:#fff;font-size:1rem;cursor:pointer;">✕</button>
+    </div>
+    <div class="ai-body" id="aiMessages">
+      <div class="ai-msg-bot">
+        Om Swastyastu / Halo Kak! 🌴 Silakan tanya info paket tour, rental mobil/motor, atau antar jemput dalam bahasa apa saja.
+      </div>
+    </div>
+    <div class="ai-chips">
+      <button type="button" class="ai-chip" onclick="sendQuickAI('Info harga paket tour & rental mobil')">Harga Layanan</button>
+      <button type="button" class="ai-chip" onclick="sendQuickAI('Rahajeng, kuda harga sewa motor ring Bali?')">Basa Bali</button>
+      <button type="button" class="ai-chip" onclick="sendQuickAI('Hi! Do you offer tour & car rental in Bali?')">English</button>
+    </div>
+    <form class="ai-foot" onsubmit="handleAISubmit(event)">
+      <input type="text" id="aiInput" class="fc" placeholder="Ketik pertanyaan..." required />
+      <button type="submit" class="btn btn-red btn-sm">Kirim</button>
+    </form>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="db.js"></script>
+  <script src="notifications.js"></script>
+  <script src="ai-assistant.js"></script>
+  <script>
+    let allServices = [];
+    let appSettings = CONFIG.DEFAULT_SETTINGS;
+    let selectedCategory = "Semua";
+    let currentBookingService = null;
+    let currentPhotoIdx = 0;
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) en.target.classList.add("visible");
+      });
+    }, { threshold: 0.06 });
+    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+    async function initLanding() {
+      appSettings = await DB.getSettings();
+      allServices = await DB.getServices();
+      renderCategoryPills();
+      renderServices();
+      renderPortfolio();
+      renderGallery();
+      renderPublicTestimonials();
+      populateAdminDropdown();
+    }
+
+    function renderCategoryPills() {
+      const catStatus = appSettings.category_status || {};
+      const cats = [
+        { label: "Semua", value: "Semua" },
+        { label: "Tour", value: "Tour Travel" },
+        { label: "Mobil", value: "Rental Mobil" },
+        { label: "Motor", value: "Rental Motor" },
+        { label: "Antar Jemput", value: "Antar Jemput Kantor / Anak Sekolah" }
+      ];
+      const box = document.getElementById("categoryPills");
+      box.innerHTML = "";
+      cats.forEach((c) => {
+        if (c.value !== "Semua" && catStatus[c.value] === false) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filter-pill" + (selectedCategory === c.value ? " active" : "");
+        btn.textContent = c.label;
+        btn.onclick = () => {
+          selectedCategory = c.value;
+          renderCategoryPills();
+          renderServices();
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function renderServices() {
+      const grid = document.getElementById("servicesGrid");
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const sort = document.getElementById("sortSelect").value;
+      const catStatus = appSettings.category_status || {};
+      const today = new Date().toISOString().slice(0, 10);
+
+      let list = allServices.filter((s) => {
+        if (!s.is_active) return false;
+        if (catStatus[s.category] === false) return false;
+        if (selectedCategory !== "Semua" && s.category !== selectedCategory) return false;
+        if (q && !s.name.toLowerCase().includes(q) && !(s.description || "").toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (sort === "low") list.sort((a, b) => Number(a.price) - Number(b.price));
+      if (sort === "high") list.sort((a, b) => Number(b.price) - Number(a.price));
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--text-secondary);">Belum ada layanan aktif untuk kategori ini.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list
+        .map((srv) => {
+          const photos = Array.isArray(srv.photos) && srv.photos.length > 0
+            ? srv.photos
+            : ["https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80"];
+          const miniThumbs = photos
+            .slice(0, 4)
+            .map((u) => `<img src="${u}" alt="Foto" loading="lazy" />`)
+            .join("");
+
+          return `
+          <div class="srv-card">
+            <div class="srv-thumb-box">
+              <img src="${photos[0]}" alt="${srv.name}" loading="lazy" />
+              <span class="srv-tag-top">✦ ${srv.category}</span>
+              <span class="srv-photo-tag">📷 ${photos.length} Foto</span>
+            </div>
+            <div class="srv-body">
+              <div class="srv-mini-thumbs">${miniThumbs}</div>
+              <h3 class="srv-title">${srv.name}</h3>
+              <p class="srv-desc">${srv.description || ""}</p>
+
+              <div class="srv-est-box">
+                <span class="srv-est-label">Estimasi Tanggal (Dari s/d Sampai):</span>
+                <div class="srv-est-inputs">
+                  <input type="date" id="start-${srv.id}" min="${today}" onchange="updateCardEst('${srv.id}', ${srv.price})" />
+                  <input type="date" id="end-${srv.id}" min="${today}" onchange="updateCardEst('${srv.id}', ${srv.price})" />
+                </div>
+                <div class="srv-est-preview" id="est-${srv.id}">Pilih tanggal mulai &amp; selesai</div>
+              </div>
+
+              <div class="srv-price-row">
+                <div class="srv-price-meta">${srv.category}</div>
+                <div class="srv-price-val">${formatRupiah(srv.price)} <span>/ paket</span></div>
+              </div>
+              <button type="button" class="srv-btn-book" onclick="openBookingModal('${srv.id}')">
+                ✉ Pesan ${srv.category.includes("Tour") ? "Paket Tour" : "Layanan"}
+              </button>
+            </div>
+          </div>`;
+        })
+        .join("");
+    }
+
+    function updateCardEst(id, basePrice) {
+      const sVal = document.getElementById(`start-${id}`).value;
+      const eVal = document.getElementById(`end-${id}`).value;
+      const el = document.getElementById(`est-${id}`);
+      if (!sVal || !eVal) return;
+      const d1 = new Date(sVal);
+      const d2 = new Date(eVal);
+      const days = Math.max(1, Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1);
+      el.textContent = `Estimasi ${days} Hari: ${formatRupiah(days * Number(basePrice))}`;
+    }
+
+    async function renderPortfolio() {
+      const items = await DB.getPortfolio();
+      document.getElementById("portfolioGrid").innerHTML = items
+        .map(
+          (p) => `
+          <div class="media-card">
+            <img src="${p.photo_url}" alt="${p.title}" loading="lazy" />
+            <div class="media-card-body">
+              <div class="media-card-title">${p.title}</div>
+              <p class="media-card-desc">${p.caption || ""}</p>
+            </div>
+          </div>`
+        )
+        .join("");
+    }
+
+    async function renderGallery() {
+      const items = await DB.getGallery();
+      document.getElementById("galleryGrid").innerHTML = items
+        .map(
+          (g) => `
+          <div class="media-card">
+            <img src="${g.photo_url}" alt="${g.title}" loading="lazy" />
+            <div class="media-card-body">
+              <div class="media-card-title">${g.title}</div>
+              <p class="media-card-desc">${g.caption || ""}</p>
+            </div>
+          </div>`
+        )
+        .join("");
+    }
+
+    function populateAdminDropdown() {
+      const sel = document.getElementById("bookAdminTarget");
+      sel.innerHTML = "";
+      if (appSettings.admin1_active) {
+        sel.innerHTML += `<option value="${appSettings.admin1_wa}">${appSettings.admin1_label}</option>`;
+      }
+      if (appSettings.admin2_active) {
+        sel.innerHTML += `<option value="${appSettings.admin2_wa}">${appSettings.admin2_label}</option>`;
+      }
+      if (!sel.innerHTML) {
+        sel.innerHTML = `<option value="${appSettings.admin1_wa}">Admin Utama</option>`;
+      }
+    }
+
+    function openBookingModal(serviceId) {
+      const srv = allServices.find((s) => s.id === serviceId);
+      if (!srv) return;
+      currentBookingService = srv;
+      currentPhotoIdx = 0;
+
+      document.getElementById("modalCatBadge").textContent = srv.category;
+      document.getElementById("modalSrvTitle").textContent = srv.name;
+      document.getElementById("modalSrvDesc").textContent = srv.description || "";
+
+      const cStart = document.getElementById(`start-${srv.id}`)?.value;
+      const cEnd = document.getElementById(`end-${srv.id}`)?.value;
+      const today = new Date().toISOString().slice(0, 10);
+
+      document.getElementById("bookStartDate").value = cStart || today;
+      document.getElementById("bookEndDate").value = cEnd || cStart || today;
+
+      renderModalGallery();
+      recalculateBooking();
+      document.getElementById("bookingModal").classList.add("open");
+    }
+
+    function closeBookingModal() {
+      document.getElementById("bookingModal").classList.remove("open");
+    }
+
+    function renderModalGallery() {
+      const photos = Array.isArray(currentBookingService.photos) && currentBookingService.photos.length > 0
+        ? currentBookingService.photos
+        : ["https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80"];
+      document.getElementById("modalMainImg").src = photos[currentPhotoIdx];
+      document.getElementById("modalThumbs").innerHTML = photos
+        .map(
+          (url, i) =>
+            `<img src="${url}" class="${i === currentPhotoIdx ? "active" : ""}" onclick="setModalPhoto(${i})" alt="Foto" />`
+        )
+        .join("");
+    }
+
+    function setModalPhoto(idx) {
+      currentPhotoIdx = idx;
+      renderModalGallery();
+    }
+
+    function slideModalPhoto(step) {
+      const photos = currentBookingService.photos || [];
+      if (photos.length <= 1) return;
+      currentPhotoIdx = (currentPhotoIdx + step + photos.length) % photos.length;
+      renderModalGallery();
+    }
+
+    function recalculateBooking() {
+      if (!currentBookingService) return;
+      const durType = document.getElementById("bookDurationType").value;
+      const sVal = document.getElementById("bookStartDate").value;
+      const eVal = document.getElementById("bookEndDate").value;
+      const delivOpt = document.getElementById("bookDeliveryOpt").value;
+
+      document.getElementById("monthlyDetailWrap").style.display = durType === "Bulanan" ? "block" : "none";
+      document.getElementById("bookMonthlyDetail").required = durType === "Bulanan";
+
+      document.getElementById("deliveryAddressWrap").style.display = delivOpt === "Antar ke Lokasi" ? "block" : "none";
+      document.getElementById("bookAddress").required = delivOpt === "Antar ke Lokasi";
+
+      let days = 1;
+      if (sVal && eVal) {
+        const d1 = new Date(sVal);
+        const d2 = new Date(eVal);
+        days = Math.max(1, Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1);
+      }
+
+      let baseTotal = Number(currentBookingService.price) * days;
+      if (durType === "Mingguan") {
+        const weeks = Math.max(1, Math.ceil(days / 7));
+        baseTotal = Number(currentBookingService.price) * Number(appSettings.weekly_multiplier || 6) * weeks;
+      } else if (durType === "Bulanan") {
+        const months = Math.max(1, Math.ceil(days / 30));
+        baseTotal = Number(currentBookingService.price) * Number(appSettings.monthly_multiplier || 22) * months;
+      }
+
+      const delivCost =
+        delivOpt === "Antar ke Lokasi"
+          ? Number(currentBookingService.delivery_fee || appSettings.delivery_fee || 0)
+          : 0;
+      const grandTotal = baseTotal + delivCost;
+
+      document.getElementById("previewDurationText").textContent = `${days} Hari (${durType})`;
+      document.getElementById("previewBasePrice").textContent = formatRupiah(baseTotal);
+      document.getElementById("previewDeliveryPrice").textContent = formatRupiah(delivCost);
+      document.getElementById("previewTotalPrice").textContent = formatRupiah(grandTotal);
+
+      return { days, grandTotal };
+    }
+
+    async function submitBooking(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnSubmitBooking");
+      btn.disabled = true;
+      btn.textContent = "Mengirim Pesanan...";
+
+      const calc = recalculateBooking();
+      const now = new Date();
+      const stamp = now.toISOString().slice(0, 10).replace(/-/g, "");
+      const rand4 = Math.floor(1000 + Math.random() * 9000);
+
+      const orderObj = {
+        order_no: `ORD-${stamp}-${rand4}`,
+        book_code: `BK-${rand4}`,
+        customer_name: document.getElementById("bookName").value.trim(),
+        customer_wa: document.getElementById("bookWa").value.trim(),
+        customer_email: document.getElementById("bookEmail").value.trim(),
+        service_name: currentBookingService.name,
+        service_category: currentBookingService.category,
+        duration_type: document.getElementById("bookDurationType").value,
+        start_date: document.getElementById("bookStartDate").value,
+        end_date: document.getElementById("bookEndDate").value,
+        monthly_detail:
+          document.getElementById("bookDurationType").value === "Bulanan"
+            ? document.getElementById("bookMonthlyDetail").value.trim()
+            : "",
+        delivery_option: document.getElementById("bookDeliveryOpt").value,
+        delivery_address:
+          document.getElementById("bookDeliveryOpt").value === "Antar ke Lokasi"
+            ? document.getElementById("bookAddress").value.trim()
+            : "Ambil Sendiri",
+        total_price: calc.grandTotal,
+        order_date: now.toLocaleString("id-ID", { timeZone: "Asia/Makassar" }) + " WITA",
+        status: "Baru"
+      };
+
+      await DB.addOrder(orderObj);
+      await sendEmailNotification({
+        toEmail: orderObj.customer_email,
+        toName: orderObj.customer_name,
+        subject: `Konfirmasi Pesanan GEDE BALI Trans - ${orderObj.order_no}`,
+        message: `Terima kasih ${orderObj.customer_name}, pesanan Anda (${orderObj.order_no} / Kode Book: ${orderObj.book_code}) telah kami terima.`,
+        order: orderObj
+      });
+
+      const waText = buildWhatsAppOrderMessage(orderObj);
+      const targetWa = document.getElementById("bookAdminTarget").value;
+
+      btn.disabled = false;
+      btn.textContent = "Kirim Pesanan ke WhatsApp Admin";
+      closeBookingModal();
+
+      window.open(`https://wa.me/${targetWa}?text=${encodeURIComponent(waText)}`, "_blank");
+    }
+
+    async function renderPublicTestimonials() {
+      const list = await DB.getTestimonials();
+      const approved = list.filter((t) => t.is_approved === true);
+      const box = document.getElementById("publicTestiList");
+
+      if (approved.length === 0) {
+        box.innerHTML = `<p style="color:var(--text-secondary);font-size:0.82rem;">Belum ada testimoni yang ditampilkan.</p>`;
+        return;
+      }
+
+      box.innerHTML = approved
+        .map(
+          (t) => `
+          <div class="testi-bubble">
+            <div class="testi-head">
+              <strong style="font-size:0.86rem;">${t.customer_name} ${"⭐".repeat(t.rating || 5)}</strong>
+              <span style="font-size:0.72rem;color:#fbbf24;">${t.service_category}</span>
+            </div>
+            <p style="font-size:0.82rem;color:#cbd5e1;">"${t.comment}"</p>
+            ${t.photo_url ? `<img src="${t.photo_url}" class="testi-img" alt="Foto Testimoni" loading="lazy" />` : ""}
+            <div style="font-size:0.7rem;color:#64748b;margin-top:5px;">${t.created_at || ""}</div>
+          </div>`
+        )
+        .join("");
+    }
+
+    async function submitTestimonial(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnSubmitTesti");
+      btn.disabled = true;
+      btn.textContent = "Mengirim...";
+
+      let photoUrl = "";
+      const fileInput = document.getElementById("testiPhoto");
+      if (fileInput.files && fileInput.files.length > 0) {
+        const uploaded = await DB.uploadFiles([fileInput.files[0]], "testimonials");
+        photoUrl = uploaded[0] || "";
+      }
+
+      await DB.addTestimonial({
+        customer_name: document.getElementById("testiName").value.trim(),
+        service_category: document.getElementById("testiCategory").value,
+        rating: Number(document.getElementById("testiRating").value),
+        comment: document.getElementById("testiComment").value.trim(),
+        photo_url: photoUrl,
+        is_approved: false,
+        created_at: new Date().toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })
+      });
+
+      document.getElementById("testiForm").reset();
+      btn.disabled = false;
+      btn.textContent = "Kirim Testimoni";
+      alert("Terima kasih! Testimoni Anda terkirim dan akan tampil di beranda setelah disetujui Admin.");
+    }
+
+    function toggleAI() {
+      document.getElementById("aiPanel").classList.toggle("open");
+    }
+
+    function sendQuickAI(txt) {
+      document.getElementById("aiInput").value = txt;
+      handleAISubmit(new Event("submit"));
+    }
+
+    async function handleAISubmit(e) {
+      e.preventDefault();
+      const inp = document.getElementById("aiInput");
+      const msg = inp.value.trim();
+      if (!msg) return;
+      inp.value = "";
+
+      const body = document.getElementById("aiMessages");
+      body.innerHTML += `<div class="ai-msg-user">${msg}</div>`;
+      const tid = "t-" + Date.now();
+      body.innerHTML += `<div class="ai-msg-bot" id="${tid}">...</div>`;
+      body.scrollTop = body.scrollHeight;
+
+      const reply = await gbtAI.ask(msg);
+      document.getElementById(tid).innerHTML = reply;
+      body.scrollTop = body.scrollHeight;
+    }
+
+    window.addEventListener("DOMContentLoaded", initLanding);
+  </script>
+</body>
+</html>
