@@ -5,8 +5,8 @@
 
 const CONFIG = {
   // 1. SUPABASE CONFIGURATION
-  SUPABASE_URL: "https://YOUR_PROJECT_ID.supabase.co",
-  SUPABASE_ANON_KEY: "YOUR_SUPABASE_ANON_KEY",
+  SUPABASE_URL: "https://pwzlakcwhpqfqnpvotpv.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_XjmJ_734acQjfY9mkwmVLQ_RWX_cXlR",
   SUPABASE_BUCKET: "gedebalitrans-media",
 
   // 2. EMAILJS CONFIGURATION (Notifikasi Email ke Customer & Reminder H-1 ke Admin)
