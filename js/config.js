@@ -67,8 +67,8 @@ TUGAS UTAMA:
 
   // 6. KONFIGURASI SUPABASE CLOUD DATABASE & STORAGE
   supabase: {
-    url: "https://YOUR_PROJECT_REF.supabase.co",
-    anonKey: "YOUR_SUPABASE_ANON_KEY",
+    url: "https://pwzlakcwhpqfqnpvotpv.supabase.co",
+    anonKey: "sb_publishable_XjmJ_734acQjfY9mkwmVLQ_RWX_cXlR",
     storageBucket: "gede-bali-trans-media"
   }
 };
