@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GEDE BALI TRANS | Transportasi &amp; Wisata Bali</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+</head>
+<body data-site-bg="dark-red-glow">
+
+  <!-- TOP NAVBAR (LOGO POJOK KIRI ATAS DI POSISI GB — BISA DIGANTI DARI ADMIN) -->
+  <header class="topbar">
+    <div class="topbar-main">
+      <a href="index.html" class="brand-group">
+        <div class="brand-avatar" id="topLeftLogoSlot">GB</div>
+        <span class="brand-name">GEDE BALI <em>TRANS</em></span>
+      </a>
+      <nav class="top-nav">
+        <a href="index.html" class="active-link">Beranda</a>
+        <a href="#layanan">Armada &amp; Layanan</a>
+        <a href="portofolio.html">Portofolio</a>
+        <a href="galeri.html">Galeri</a>
+        <a href="#tentang">Tentang</a>
+        <a href="#testimoni">Testimoni</a>
+      </nav>
+    </div>
+    <div class="topbar-sub">
+      <div class="cat-dropdown-wrap" id="catDropdownWrap">
+        <button type="button" class="btn-pill-dark" id="btnCatDropdown" onclick="toggleCategoryDropdown(event)">
+          Kategori Layanan ▾
+        </button>
+        <div class="cat-dropdown-menu" id="catDropdownMenu"></div>
+      </div>
+      <a href="galeri.html" class="btn-pill-dark">🖼 Galeri →</a>
+      <a href="portofolio.html" class="btn-pill-dark">🗺 Portofolio →</a>
+      <button type="button" class="btn-pill-green" onclick="openConsultationAI()">Konsultasi Gratis</button>
+    </div>
+  </header>
+
+  <!-- HERO UTAMA: TANPA GAMBAR LOGO — HANYA TULISAN GEDE BALI TRANS (SILVER & MERAH) -->
+  <section id="beranda" class="hero-wrap">
+    <div class="hero-shield-card" id="heroShieldFrame">
+      <div class="hero-shield-inner">
+        <div class="hero-wordmark-box">
+          <h1 class="hero-wordmark-title">
+            <span class="hero-wordmark-silver">GEDE BALI</span>
+            <span class="hero-wordmark-red">Trans</span>
+          </h1>
+          <div class="hero-tagline-row">
+            <span class="hero-tagline-bar"></span>
+            <span class="hero-tagline-text">melangkah demi masa depan</span>
+            <span class="hero-tagline-bar right"></span>
+          </div>
+        </div>
+
+        <p class="hero-desc">
+          Layanan Transportasi &amp; Wisata Bali — Paket Tour Travel, Rental Mobil &amp; Motor, serta Antar Jemput Rutin Kantor &amp; Anak Sekolah dengan Kenyamanan Kelas Eksekutif.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#layanan" class="btn btn-red">🧭 Pilih Armada &amp; Paket Tour</a>
+          <a href="galeri.html" class="btn btn-dark-outline">🖼 Ruang Galeri</a>
+          <a href="portofolio.html" class="btn btn-dark-outline">🗺 Ruang Portofolio</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3D COVERFLOW CAROUSEL -->
+  <section id="layanan" class="page-section">
+    <div class="sec-kicker">PILIHAN ARMADA &amp; PAKET WISATA</div>
+    <h2 class="sec-heading">Showcase Interaktif GEDE BALI TRANS</h2>
+
+    <div class="coverflow-wrapper" id="coverflowWrapper">
+      <div class="coverflow-topbar">
+        <span class="coverflow-badge" id="cfStatusLabel"> </span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" class="btn btn-dark-outline btn-sm" onclick="stepCoverflow(-1)">‹ Sebelumnya</button>
+          <button type="button" class="btn btn-dark-outline btn-sm" id="btnCfPlayPause" onclick="toggleCoverflowAuto()">❚❚ Jeda</button>
+          <button type="button" class="btn btn-dark-outline btn-sm" onclick="stepCoverflow(1)">Berikutnya ›</button>
+        </div>
+      </div>
+
+      <div class="coverflow-stage" id="coverflowStage"></div>
+      <div class="coverflow-dots" id="coverflowDots"></div>
+    </div>
+
+    <!-- KATALOG LENGKAP DENGAN PENCARIAN & FILTER -->
+    <div style="margin-top:34px;">
+      <div class="filter-box">
+        <input type="text" id="searchInput" class="filter-search" placeholder="Cari layanan atau kendaraan (contoh: Avanza, NMAX, Kintamani)..." oninput="renderServices()" />
+        <span class="active-cat-badge" id="activeCategoryBadge">Kategori: Semua</span>
+        <select id="sortSelect" class="filter-sort" onchange="renderServices()">
+          <option value="rec">Urutan Rekomendasi</option>
+          <option value="low">Harga Terendah</option>
+          <option value="high">Harga Tertinggi</option>
+        </select>
+      </div>
+      <div class="cards-grid" id="servicesGrid"></div>
+    </div>
+  </section>
+
+  <!-- RUANGAN KHUSUS GALERI & PORTOFOLIO -->
+  <section class="page-section" style="padding-top:8px;">
+    <div class="room-portal-grid">
+      <div class="panel-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+        <div>
+          <span class="pill-on">Ruangan Khusus</span>
+          <h3 style="font-size:1.05rem;margin-top:8px;margin-bottom:4px;">Galeri Wisata &amp; Armada</h3>
+          <p style="color:var(--text-secondary);font-size:0.8rem;">
+          </p>
+        </div>
+        <a href="galeri.html" class="btn btn-red" style="width:fit-content;">Buka Halaman Galeri →</a>
+      </div>
+
+      <div class="panel-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+        <div>
+          <span class="pill-on">Ruangan Khusus</span>
+          <h3 style="font-size:1.05rem;margin-top:8px;margin-bottom:4px;">Portofolio Perjalanan &amp; Layanan</h3>
+          <p style="color:var(--text-secondary);font-size:0.8rem;">
+
+          </p>
+        </div>
+        <a href="portofolio.html" class="btn btn-dark-outline" style="width:fit-content;">Buka Halaman Portofolio →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TENTANG KAMI -->
+  <section id="tentang" class="page-section">
+    <div class="panel-card" style="max-width:860px;margin:0 auto;text-align:center;">
+      <div class="sec-kicker">TENTANG GEDE BALI TRANS</div>
+      <h2 class="sec-heading" style="margin-bottom:10px;">Perjalanan Nyaman &amp; Terpercaya di Bali</h2>
+      <p style="color:var(--text-secondary);font-size:0.86rem;">
+        Melayani area Badung, Denpasar, Bandara Ngurah Rai, serta destinasi wisata di seluruh Bali untuk kebutuhan wisata keluarga, sewa mobil/motor, dan antar jemput rutin kantor maupun anak sekolah.
+      </p>
+    </div>
+  </section>
+
+  <!-- TESTIMONI PELANGGAN -->
+  <section id="testimoni" class="page-section">
+    <div class="sec-kicker">ULASAN ASLI PELANGGAN</div>
+    <h2 class="sec-heading">Testimoni Pelanggan</h2>
+    <p class="sec-sub">
+      Kirim ulasan Anda (upload foto bersifat opsional / boleh tanpa foto). Testimoni yang tampil di beranda telah melalui filter Admin.
+    </p>
+
+    <div class="testi-grid">
+      <div class="panel-card">
+        <h3 style="font-size:1rem;margin-bottom:4px;">Tulis Testimoni</h3>
+        <p style="color:var(--text-secondary);font-size:0.78rem;margin-bottom:14px;">
+          Foto perjalanan opsional (boleh dikosongkan).
+        </p>
+        <form id="testiForm" onsubmit="submitTestimonial(event)">
+          <div class="fg">
+            <label>Nama Lengkap *</label>
+            <input type="text" id="testiName" class="fc" placeholder="Nama Anda" required />
+          </div>
+          <div class="fg-2">
+            <div class="fg">
+              <label>Layanan yang Digunakan *</label>
+              <select id="testiCategory" class="fc" required>
+                <option value="Tour Travel">Tour Travel</option>
+                <option value="Rental Mobil">Rental Mobil</option>
+                <option value="Rental Motor">Rental Motor</option>
+                <option value="Antar Jemput Kantor / Anak Sekolah">Antar Jemput Kantor / Anak Sekolah</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label>Rating</label>
+              <select id="testiRating" class="fc">
+                <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+                <option value="4">⭐⭐⭐⭐ (4/5)</option>
+                <option value="3">⭐⭐⭐ (3/5)</option>
+              </select>
+            </div>
+          </div>
+          <div class="fg">
+            <label>Upload Foto (Opsional)</label>
+            <input type="file" id="testiPhoto" class="fc" accept="image/*" />
+          </div>
+          <div class="fg">
+            <label>Komentar / Testimoni *</label>
+            <textarea id="testiComment" class="fc" rows="3" placeholder="Bagikan pengalaman perjalanan Anda..." required></textarea>
+          </div>
+          <button type="submit" id="btnSubmitTesti" class="btn btn-red" style="width:100%;">Kirim Testimoni</button>
+        </form>
+      </div>
+
+      <div class="panel-card" style="overflow:hidden;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 style="font-size:1rem;">Testimoni Pilihan di Beranda</h3>
+          <span class="pill-on">Terverifikasi Admin</span>
+        </div>
+        <div class="testi-track" id="publicTestiList"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 <strong>GEDE BALI TRANS</strong> — Bali, Indonesia.</p>
+  </footer>
+
+  <!-- MODAL PEMESANAN LAYANAN -->
+  <div class="modal-bg" id="bookingModal">
+    <div class="modal-box">
+      <button type="button" class="modal-x" onclick="closeBookingModal()">✕</button>
+      <span class="pill-on" id="modalCatBadge" style="margin-bottom:6px;">Tour Travel</span>
+      <h3 id="modalSrvTitle" style="font-size:1.15rem;margin-bottom:10px;">Nama Layanan</h3>
+
+      <div class="gal-stage">
+        <img id="modalMainImg" src="" alt="Foto Layanan" />
+        <button type="button" class="gal-btn prev" onclick="slideModalPhoto(-1)">‹</button>
+        <button type="button" class="gal-btn next" onclick="slideModalPhoto(1)">›</button>
+      </div>
+      <div class="gal-strip" id="modalThumbs"></div>
+      <p id="modalSrvDesc" style="color:var(--text-secondary);font-size:0.8rem;margin-bottom:12px;"></p>
+
+      <form id="bookingForm" onsubmit="submitBooking(event)">
+        <div class="fg-2">
+          <div class="fg">
+            <label>Nama Lengkap *</label>
+            <input type="text" id="bookName" class="fc" placeholder="Nama lengkap pemesan" required />
+          </div>
+          <div class="fg">
+            <label>No WhatsApp *</label>
+            <input type="tel" id="bookWa" class="fc" placeholder="0812xxxxxxxx" required />
+          </div>
+        </div>
+
+        <div class="fg-2">
+          <div class="fg">
+            <label>Email Customer (Untuk Notif Email) *</label>
+            <input type="email" id="bookEmail" class="fc" placeholder="email@contoh.com" required />
+          </div>
+          <div class="fg">
+            <label>Jenis Durasi / Paket *</label>
+            <select id="bookDurationType" class="fc" onchange="recalculateBooking()">
+              <option value="Harian">Harian</option>
+              <option value="Mingguan">Mingguan</option>
+              <option value="Bulanan">Bulanan</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="fg-2">
+          <div class="fg">
+            <label>Estimasi Dari Tanggal *</label>
+            <input type="date" id="bookStartDate" class="fc" onchange="recalculateBooking()" required />
+          </div>
+          <div class="fg">
+            <label>Sampai Tanggal *</label>
+            <input type="date" id="bookEndDate" class="fc" onchange="recalculateBooking()" required />
+          </div>
+        </div>
+
+        <div class="fg" id="monthlyDetailWrap" style="display:none;background:rgba(245,158,11,0.08);padding:10px;border-radius:8px;border:1px solid rgba(245,158,11,0.3);">
+          <label style="color:#fbbf24;">Detail Jam, Hari &amp; Tanggal (Paket Bulanan) *</label>
+          <input type="text" id="bookMonthlyDetail" class="fc" placeholder="Contoh: Senin-Jumat, Jam 07.00 & 15.30 WITA, tgl 1 s/d 30" />
+        </div>
+
+        <div class="fg-2">
+          <div class="fg">
+            <label>Opsi Pengantaran</label>
+            <select id="bookDeliveryOpt" class="fc" onchange="recalculateBooking()">
+              <option value="Ambil Sendiri">Ambil Sendiri</option>
+              <option value="Antar ke Lokasi">Antar ke Lokasi</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Tujuan WhatsApp Admin</label>
+            <select id="bookAdminTarget" class="fc"></select>
+          </div>
+        </div>
+
+        <div class="fg" id="deliveryAddressWrap" style="display:none;">
+          <label>Alamat Pengantaran *</label>
+          <input type="text" id="bookAddress" class="fc" placeholder="Masukkan alamat lengkap pengantaran..." />
+        </div>
+
+        <div class="price-summary">
+          <div class="ps-row">
+            <span>Estimasi Durasi</span>
+            <span id="previewDurationText">1 Hari</span>
+          </div>
+          <div class="ps-row">
+            <span>Tarif Layanan</span>
+            <span id="previewBasePrice">Rp 0</span>
+          </div>
+          <div class="ps-row">
+            <span>Biaya Antar</span>
+            <span id="previewDeliveryPrice">Rp 0</span>
+          </div>
+          <div class="ps-row grand">
+            <span>Total Harga</span>
+            <span id="previewTotalPrice">Rp 0</span>
+          </div>
+        </div>
+
+        <button type="submit" id="btnSubmitBooking" class="btn btn-green" style="width:100%;padding:11px;">
+          Kirim Pesanan ke WhatsApp Admin
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- FLOATING AI ASSISTANT -->
+  <button type="button" class="ai-trigger" onclick="toggleAI()">✦ Asisten AI Bali</button>
+  <div class="ai-panel" id="aiPanel">
+    <div class="ai-head">
+      <div>
+        <strong style="font-size:0.86rem;display:block;">Asisten AI GEDE BALI TRANS</strong>
+        <small style="color:#4ade80;font-size:0.7rem;">● Luwes • ID / Basa Bali / English / Multi-Bahasa</small>
+      </div>
+      <button type="button" onclick="toggleAI()" style="background:none;border:none;color:#fff;font-size:1rem;cursor:pointer;">✕</button>
+    </div>
+    <div class="ai-body" id="aiMessages">
+      <div class="ai-msg-bot">
+        Om Swastyastu / Halo Kak! 🌴 Silakan tanya info paket tour, rental mobil/motor, atau antar jemput dalam bahasa apa saja.
+      </div>
+    </div>
+    <div class="ai-chips">
+      <button type="button" class="ai-chip" onclick="sendQuickAI('Info harga paket tour & rental mobil')">Harga Layanan</button>
+      <button type="button" class="ai-chip" onclick="sendQuickAI('Rahajeng, kuda harga sewa motor ring Bali?')">Basa Bali</button>
+      <button type="button" class="ai-chip" onclick="sendQuickAI('Hi! Do you offer tour & car rental in Bali?')">English</button>
+    </div>
+    <form class="ai-foot" onsubmit="handleAISubmit(event)">
+      <input type="text" id="aiInput" class="fc" placeholder="Ketik pertanyaan..." required />
+      <button type="submit" class="btn btn-red btn-sm">Kirim</button>
+    </form>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="db.js"></script>
+  <script src="brand-ui.js"></script>
+  <script src="notifications.js"></script>
+  <script src="ai-assistant.js"></script>
+  <script>
+    let allServices = [];
+    let appSettings = CONFIG.DEFAULT_SETTINGS;
+    let selectedCategory = "Semua";
+    let currentBookingService = null;
+    let currentPhotoIdx = 0;
+
+    let cfActiveIndex = 0;
+    let cfAutoPlay = true;
+    let cfTimer = null;
+    let cfResumeTimeout = null;
+    let pointerStartX = 0;
+    let isDraggingCf = false;
+
+    async function initLanding() {
+      appSettings = await DB.getSettings();
+      allServices = await DB.getServices();
+      applyBrandAndBackground(appSettings);
+      renderCategoryDropdown();
+      buildCoverflowDOM();
+      renderServices();
+      renderPublicTestimonials();
+      populateAdminDropdown();
+      setupCoverflowSwipe();
+      startCoverflowLoop();
+    }
+
+    function getActiveServicesList() {
+      const catStatus = appSettings.category_status || {};
+      return allServices.filter((s) => s.is_active && catStatus[s.category] !== false);
+    }
+
+    function buildCardHtml(srv, today, prefix = "main") {
+      const photos = Array.isArray(srv.photos) && srv.photos.length > 0
+        ? srv.photos
+        : ["https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80"];
+      const miniThumbs = photos
+        .slice(0, 4)
+        .map((u) => `<img src="${u}" alt="Foto" loading="lazy" />`)
+        .join("");
+
+      const sId = `${prefix}-start-${srv.id}`;
+      const eId = `${prefix}-end-${srv.id}`;
+      const estId = `${prefix}-est-${srv.id}`;
+
+      return `
+      <div class="srv-card">
+        <div class="srv-thumb-box">
+          <img src="${photos[0]}" alt="${srv.name}" loading="lazy" />
+          <span class="srv-tag-top">✦ ${srv.category}</span>
+          <span class="srv-photo-tag">📷 ${photos.length} Foto</span>
+        </div>
+        <div class="srv-body">
+          <div class="srv-mini-thumbs">${miniThumbs}</div>
+          <h3 class="srv-title">${srv.name}</h3>
+          <p class="srv-desc">${srv.description || ""}</p>
+
+          <div class="srv-est-box">
+            <span class="srv-est-label">Estimasi Tanggal (Dari s/d Sampai):</span>
+            <div class="srv-est-inputs">
+              <input type="date" id="${sId}" min="${today}" onchange="updateCardEstByIds('${sId}','${eId}','${estId}',${srv.price})" />
+              <input type="date" id="${eId}" min="${today}" onchange="updateCardEstByIds('${sId}','${eId}','${estId}',${srv.price})" />
+            </div>
+            <div class="srv-est-preview" id="${estId}">Pilih tanggal mulai &amp; selesai</div>
+          </div>
+
+          <div class="srv-price-row">
+            <div class="srv-price-meta">${srv.category}</div>
+            <div class="srv-price-val">${formatRupiah(srv.price)} <span>/ paket</span></div>
+          </div>
+          <button type="button" class="srv-btn-book" onclick="openBookingModal('${srv.id}','${sId}','${eId}')">
+            🚘 Pesan ${srv.category.includes("Tour") ? "Paket Tour" : "Layanan"}
+          </button>
+        </div>
+      </div>`;
+    }
+
+    function buildCoverflowDOM() {
+      const list = getActiveServicesList();
+      const stage = document.getElementById("coverflowStage");
+      const dots = document.getElementById("coverflowDots");
+      const today = new Date().toISOString().slice(0, 10);
+
+      if (!list.length) {
+        stage.innerHTML = `<div style="color:var(--text-secondary);">Belum ada layanan aktif.</div>`;
+        dots.innerHTML = "";
+        return;
+      }
+
+      if (cfActiveIndex >= list.length) cfActiveIndex = 0;
+
+      stage.innerHTML = list
+        .map(
+          (srv, i) => `
+          <div class="cf-item" data-cf-idx="${i}" onclick="handleCfCardClick(event, ${i})">
+            ${buildCardHtml(srv, today, "cf")}
+          </div>`
+        )
+        .join("");
+
+      dots.innerHTML = list
+        .map(
+          (_, i) =>
+            `<button type="button" class="cf-dot ${i === cfActiveIndex ? "active" : ""}" onclick="goToCoverflow(${i})" aria-label="Slide ${i + 1}"></button>`
+        )
+        .join("");
+
+      updateCoverflowClasses();
+    }
+
+    function updateCoverflowClasses() {
+      const items = document.querySelectorAll("#coverflowStage .cf-item");
+      const dots = document.querySelectorAll("#coverflowDots .cf-dot");
+      const total = items.length;
+      if (!total) return;
+
+      items.forEach((el, idx) => {
+        el.classList.remove("cf-center", "cf-left-1", "cf-right-1", "cf-left-2", "cf-right-2", "cf-hidden");
+        let diff = (idx - cfActiveIndex + total) % total;
+        if (diff > total / 2) diff -= total;
+
+        if (diff === 0) el.classList.add("cf-center");
+        else if (diff === -1) el.classList.add("cf-left-1");
+        else if (diff === 1) el.classList.add("cf-right-1");
+        else if (diff === -2) el.classList.add("cf-left-2");
+        else if (diff === 2) el.classList.add("cf-right-2");
+        else el.classList.add("cf-hidden");
+      });
+
+      dots.forEach((d, idx) => d.classList.toggle("active", idx === cfActiveIndex));
+    }
+
+    function handleCfCardClick(e, idx) {
+      if (idx !== cfActiveIndex) {
+        e.preventDefault();
+        e.stopPropagation();
+        goToCoverflow(idx);
+      }
+    }
+
+    function goToCoverflow(idx) {
+      const total = document.querySelectorAll("#coverflowStage .cf-item").length;
+      if (!total) return;
+      cfActiveIndex = (idx + total) % total;
+      updateCoverflowClasses();
+      pauseCoverflowTemp();
+    }
+
+    function stepCoverflow(dir) {
+      goToCoverflow(cfActiveIndex + dir);
+    }
+
+    function startCoverflowLoop() {
+      if (cfTimer) clearInterval(cfTimer);
+      cfTimer = setInterval(() => {
+        if (!cfAutoPlay) return;
+        const total = document.querySelectorAll("#coverflowStage .cf-item").length;
+        if (total <= 1) return;
+        cfActiveIndex = (cfActiveIndex + 1) % total;
+        updateCoverflowClasses();
+      }, 3400);
+    }
+
+    function pauseCoverflowTemp() {
+      if (cfResumeTimeout) clearTimeout(cfResumeTimeout);
+      cfAutoPlay = false;
+      const lbl = document.getElementById("cfStatusLabel");
+      if (lbl) lbl.textContent = "⏸ Dijeda • Silakan Geser atau Klik Tombol Pesan";
+      cfResumeTimeout = setTimeout(() => {
+        cfAutoPlay = true;
+        document.getElementById("btnCfPlayPause").textContent = "❚❚ Jeda";
+        if (lbl) lbl.textContent = "▶ Auto-Slide Bergantian • Geser / Klik Kartu Kapan Saja";
+      }, 5500);
+    }
+
+    function toggleCoverflowAuto() {
+      if (cfResumeTimeout) clearTimeout(cfResumeTimeout);
+      cfAutoPlay = !cfAutoPlay;
+      const btn = document.getElementById("btnCfPlayPause");
+      const lbl = document.getElementById("cfStatusLabel");
+      if (cfAutoPlay) {
+        btn.textContent = "❚❚ Jeda";
+        lbl.textContent = "▶ Auto-Slide Bergantian • Geser / Klik Kartu Kapan Saja";
+      } else {
+        btn.textContent = "▶ Lanjut";
+        lbl.textContent = "⏸ Dijeda Manual • Bebas Geser & Klik";
+      }
+    }
+
+    function setupCoverflowSwipe() {
+      const stage = document.getElementById("coverflowStage");
+      if (!stage) return;
+
+      stage.addEventListener("pointerdown", (e) => {
+        if (e.target.closest("input, button, select")) return;
+        pointerStartX = e.clientX;
+        isDraggingCf = true;
+      });
+
+      stage.addEventListener("pointerup", (e) => {
+        if (!isDraggingCf) return;
+        isDraggingCf = false;
+        const deltaX = e.clientX - pointerStartX;
+        if (Math.abs(deltaX) > 36) {
+          stepCoverflow(deltaX < 0 ? 1 : -1);
+        }
+      });
+
+      stage.addEventListener("mouseenter", () => {
+        if (cfAutoPlay) {
+          if (cfResumeTimeout) clearTimeout(cfResumeTimeout);
+          cfAutoPlay = false;
+        }
+      });
+
+      stage.addEventListener("mouseleave", () => {
+        if (document.getElementById("btnCfPlayPause")?.textContent.includes("Jeda")) {
+          cfAutoPlay = true;
+        }
+      });
+    }
+
+    function toggleCategoryDropdown(e) {
+      if (e) e.stopPropagation();
+      document.getElementById("catDropdownMenu").classList.toggle("open");
+    }
+
+    document.addEventListener("click", (e) => {
+      const wrap = document.getElementById("catDropdownWrap");
+      if (wrap && !wrap.contains(e.target)) {
+        document.getElementById("catDropdownMenu")?.classList.remove("open");
+      }
+    });
+
+    function openConsultationAI() {
+      const panel = document.getElementById("aiPanel");
+      if (!panel.classList.contains("open")) {
+        panel.classList.add("open");
+      }
+      document.getElementById("aiInput")?.focus();
+    }
+
+    function renderCategoryDropdown() {
+      const catStatus = appSettings.category_status || {};
+      const cats = [
+        { label: "Semua Layanan", value: "Semua" },
+        { label: "Tour Travel", value: "Tour Travel" },
+        { label: "Rental Mobil", value: "Rental Mobil" },
+        { label: "Rental Motor", value: "Rental Motor" },
+        { label: "Antar Jemput Kantor / Anak Sekolah", value: "Antar Jemput Kantor / Anak Sekolah" }
+      ];
+      const menu = document.getElementById("catDropdownMenu");
+      menu.innerHTML = "";
+
+      cats.forEach((c) => {
+        if (c.value !== "Semua" && catStatus[c.value] === false) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cat-dropdown-item" + (selectedCategory === c.value ? " active" : "");
+        btn.textContent = c.label;
+        btn.onclick = () => {
+          selectedCategory = c.value;
+          document.getElementById("activeCategoryBadge").textContent = `Kategori: ${c.label}`;
+          renderCategoryDropdown();
+          renderServices();
+          menu.classList.remove("open");
+          document.getElementById("layanan").scrollIntoView({ behavior: "smooth" });
+        };
+        menu.appendChild(btn);
+      });
+    }
+
+    function renderServices() {
+      const grid = document.getElementById("servicesGrid");
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const sort = document.getElementById("sortSelect").value;
+      const catStatus = appSettings.category_status || {};
+      const today = new Date().toISOString().slice(0, 10);
+
+      let list = allServices.filter((s) => {
+        if (!s.is_active) return false;
+        if (catStatus[s.category] === false) return false;
+        if (selectedCategory !== "Semua" && s.category !== selectedCategory) return false;
+        if (q && !s.name.toLowerCase().includes(q) && !(s.description || "").toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (sort === "low") list.sort((a, b) => Number(a.price) - Number(b.price));
+      if (sort === "high") list.sort((a, b) => Number(b.price) - Number(a.price));
+
+      if (!list.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--text-secondary);">Belum ada layanan aktif untuk kategori ini.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((srv) => buildCardHtml(srv, today, "grid")).join("");
+    }
+
+    function updateCardEstByIds(startId, endId, estId, basePrice) {
+      const sVal = document.getElementById(startId)?.value;
+      const eVal = document.getElementById(endId)?.value;
+      const el = document.getElementById(estId);
+      if (!sVal || !eVal || !el) return;
+      const d1 = new Date(sVal);
+      const d2 = new Date(eVal);
+      const days = Math.max(1, Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1);
+      el.textContent = `Estimasi ${days} Hari: ${formatRupiah(days * Number(basePrice))}`;
+    }
+
+    function populateAdminDropdown() {
+      const sel = document.getElementById("bookAdminTarget");
+      sel.innerHTML = "";
+      if (appSettings.admin1_active) {
+        sel.innerHTML += `<option value="${appSettings.admin1_wa}">${appSettings.admin1_label}</option>`;
+      }
+      if (appSettings.admin2_active) {
+        sel.innerHTML += `<option value="${appSettings.admin2_wa}">${appSettings.admin2_label}</option>`;
+      }
+      if (!sel.innerHTML) {
+        sel.innerHTML = `<option value="${appSettings.admin1_wa}">Admin Utama</option>`;
+      }
+    }
+
+    function openBookingModal(serviceId, startInputId = "", endInputId = "") {
+      cfAutoPlay = false;
+      const srv = allServices.find((s) => s.id === serviceId);
+      if (!srv) return;
+      currentBookingService = srv;
+      currentPhotoIdx = 0;
+
+      document.getElementById("modalCatBadge").textContent = srv.category;
+      document.getElementById("modalSrvTitle").textContent = srv.name;
+      document.getElementById("modalSrvDesc").textContent = srv.description || "";
+
+      const cStart = startInputId ? document.getElementById(startInputId)?.value : "";
+      const cEnd = endInputId ? document.getElementById(endInputId)?.value : "";
+      const today = new Date().toISOString().slice(0, 10);
+
+      document.getElementById("bookStartDate").value = cStart || today;
+      document.getElementById("bookEndDate").value = cEnd || cStart || today;
+
+      renderModalGallery();
+      recalculateBooking();
+      document.getElementById("bookingModal").classList.add("open");
+    }
+
+    function closeBookingModal() {
+      document.getElementById("bookingModal").classList.remove("open");
+      if (document.getElementById("btnCfPlayPause")?.textContent.includes("Jeda")) {
+        cfAutoPlay = true;
+      }
+    }
+
+    function renderModalGallery() {
+      const photos = Array.isArray(currentBookingService.photos) && currentBookingService.photos.length > 0
+        ? currentBookingService.photos
+        : ["https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80"];
+      document.getElementById("modalMainImg").src = photos[currentPhotoIdx];
+      document.getElementById("modalThumbs").innerHTML = photos
+        .map(
+          (url, i) =>
+            `<img src="${url}" class="${i === currentPhotoIdx ? "active" : ""}" onclick="setModalPhoto(${i})" alt="Foto" />`
+        )
+        .join("");
+    }
+
+    function setModalPhoto(idx) {
+      currentPhotoIdx = idx;
+      renderModalGallery();
+    }
+
+    function slideModalPhoto(step) {
+      const photos = currentBookingService.photos || [];
+      if (photos.length <= 1) return;
+      currentPhotoIdx = (currentPhotoIdx + step + photos.length) % photos.length;
+      renderModalGallery();
+    }
+
+    function recalculateBooking() {
+      if (!currentBookingService) return;
+      const durType = document.getElementById("bookDurationType").value;
+      const sVal = document.getElementById("bookStartDate").value;
+      const eVal = document.getElementById("bookEndDate").value;
+      const delivOpt = document.getElementById("bookDeliveryOpt").value;
+
+      document.getElementById("monthlyDetailWrap").style.display = durType === "Bulanan" ? "block" : "none";
+      document.getElementById("bookMonthlyDetail").required = durType === "Bulanan";
+
+      document.getElementById("deliveryAddressWrap").style.display = delivOpt === "Antar ke Lokasi" ? "block" : "none";
+      document.getElementById("bookAddress").required = delivOpt === "Antar ke Lokasi";
+
+      let days = 1;
+      if (sVal && eVal) {
+        const d1 = new Date(sVal);
+        const d2 = new Date(eVal);
+        days = Math.max(1, Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1);
+      }
+
+      let baseTotal = Number(currentBookingService.price) * days;
+      if (durType === "Mingguan") {
+        const weeks = Math.max(1, Math.ceil(days / 7));
+        baseTotal = Number(currentBookingService.price) * Number(appSettings.weekly_multiplier || 6) * weeks;
+      } else if (durType === "Bulanan") {
+        const months = Math.max(1, Math.ceil(days / 30));
+        baseTotal = Number(currentBookingService.price) * Number(appSettings.monthly_multiplier || 22) * months;
+      }
+
+      const delivCost =
+        delivOpt === "Antar ke Lokasi"
+          ? Number(currentBookingService.delivery_fee || appSettings.delivery_fee || 0)
+          : 0;
+      const grandTotal = baseTotal + delivCost;
+
+      document.getElementById("previewDurationText").textContent = `${days} Hari (${durType})`;
+      document.getElementById("previewBasePrice").textContent = formatRupiah(baseTotal);
+      document.getElementById("previewDeliveryPrice").textContent = formatRupiah(delivCost);
+      document.getElementById("previewTotalPrice").textContent = formatRupiah(grandTotal);
+
+      return { days, grandTotal };
+    }
+
+    async function submitBooking(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnSubmitBooking");
+      btn.disabled = true;
+      btn.textContent = "Mengirim Pesanan...";
+
+      const calc = recalculateBooking();
+      const now = new Date();
+      const stamp = now.toISOString().slice(0, 10).replace(/-/g, "");
+      const rand4 = Math.floor(1000 + Math.random() * 9000);
+
+      const orderObj = {
+        order_no: `ORD-${stamp}-${rand4}`,
+        book_code: `BK-${rand4}`,
+        customer_name: document.getElementById("bookName").value.trim(),
+        customer_wa: document.getElementById("bookWa").value.trim(),
+        customer_email: document.getElementById("bookEmail").value.trim(),
+        service_name: currentBookingService.name,
+        service_category: currentBookingService.category,
+        duration_type: document.getElementById("bookDurationType").value,
+        start_date: document.getElementById("bookStartDate").value,
+        end_date: document.getElementById("bookEndDate").value,
+        monthly_detail:
+          document.getElementById("bookDurationType").value === "Bulanan"
+            ? document.getElementById("bookMonthlyDetail").value.trim()
+            : "",
+        delivery_option: document.getElementById("bookDeliveryOpt").value,
+        delivery_address:
+          document.getElementById("bookDeliveryOpt").value === "Antar ke Lokasi"
+            ? document.getElementById("bookAddress").value.trim()
+            : "Ambil Sendiri",
+        total_price: calc.grandTotal,
+        order_date: now.toLocaleString("id-ID", { timeZone: "Asia/Makassar" }) + " WITA",
+        status: "Baru"
+      };
+
+      await DB.addOrder(orderObj);
+      await sendEmailNotification({
+        toEmail: orderObj.customer_email,
+        toName: orderObj.customer_name,
+        subject: `Konfirmasi Pesanan GEDE BALI TRANS - ${orderObj.order_no}`,
+        message: `Terima kasih ${orderObj.customer_name}, pesanan Anda (${orderObj.order_no} / Kode Book: ${orderObj.book_code}) telah kami terima.`,
+        order: orderObj
+      });
+
+      const waText = buildWhatsAppOrderMessage(orderObj);
+      const targetWa = document.getElementById("bookAdminTarget").value;
+
+      btn.disabled = false;
+      btn.textContent = "Kirim Pesanan ke WhatsApp Admin";
+      closeBookingModal();
+
+      window.open(`https://wa.me/${targetWa}?text=${encodeURIComponent(waText)}`, "_blank");
+    }
+
+    async function renderPublicTestimonials() {
+      const list = await DB.getTestimonials();
+      const approved = list.filter((t) => t.is_approved === true);
+      const box = document.getElementById("publicTestiList");
+
+      if (!approved.length) {
+        box.innerHTML = `<p style="color:var(--text-secondary);font-size:0.82rem;">Belum ada testimoni yang ditampilkan.</p>`;
+        return;
+      }
+
+      box.innerHTML = approved
+        .map(
+          (t) => `
+          <div class="testi-bubble">
+            <div class="testi-head">
+              <strong style="font-size:0.86rem;">${t.customer_name} ${"⭐".repeat(t.rating || 5)}</strong>
+              <span style="font-size:0.72rem;color:#fbbf24;">${t.service_category}</span>
+            </div>
+            <p style="font-size:0.82rem;color:#cbd5e1;">"${t.comment}"</p>
+            ${t.photo_url ? `<img src="${t.photo_url}" class="testi-img" alt="Foto Testimoni" loading="lazy" />` : ""}
+            <div style="font-size:0.7rem;color:#64748b;margin-top:5px;">${t.created_at || ""}</div>
+          </div>`
+        )
+        .join("");
+    }
+
+    async function submitTestimonial(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnSubmitTesti");
+      btn.disabled = true;
+      btn.textContent = "Mengirim...";
+
+      let photoUrl = "";
+      const fileInput = document.getElementById("testiPhoto");
+      if (fileInput.files && fileInput.files.length > 0) {
+        const uploaded = await DB.uploadFiles([fileInput.files[0]], "testimonials");
+        photoUrl = uploaded[0] || "";
+      }
+
+      await DB.addTestimonial({
+        customer_name: document.getElementById("testiName").value.trim(),
+        service_category: document.getElementById("testiCategory").value,
+        rating: Number(document.getElementById("testiRating").value),
+        comment: document.getElementById("testiComment").value.trim(),
+        photo_url: photoUrl,
+        is_approved: false,
+        created_at: new Date().toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })
+      });
+
+      document.getElementById("testiForm").reset();
+      btn.disabled = false;
+      btn.textContent = "Kirim Testimoni";
+      alert("Terima kasih! Testimoni Anda terkirim dan akan tampil di beranda setelah disetujui Admin.");
+    }
+
+    function toggleAI() {
+      document.getElementById("aiPanel").classList.toggle("open");
+    }
+
+    function sendQuickAI(txt) {
+      document.getElementById("aiInput").value = txt;
+      handleAISubmit(new Event("submit"));
+    }
+
+    async function handleAISubmit(e) {
+      e.preventDefault();
+      const inp = document.getElementById("aiInput");
+      const msg = inp.value.trim();
+      if (!msg) return;
+      inp.value = "";
+
+      const body = document.getElementById("aiMessages");
+      body.innerHTML += `<div class="ai-msg-user">${msg}</div>`;
+      const tid = "t-" + Date.now();
+      body.innerHTML += `<div class="ai-msg-bot" id="${tid}">...</div>`;
+      body.scrollTop = body.scrollHeight;
+
+      const reply = await gbtAI.ask(msg);
+      document.getElementById(tid).innerHTML = reply;
+      body.scrollTop = body.scrollHeight;
+    }
+
+    window.addEventListener("DOMContentLoaded", initLanding);
+  </script>
+</body>
+</html>

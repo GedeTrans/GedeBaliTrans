@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galeri Wisata &amp; Armada | GEDE BALI TRANS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body data-site-bg="dark-red-glow">
+  <header class="topbar">
+    <div class="topbar-main">
+      <a href="index.html" class="brand-group">
+        <div class="brand-avatar">GB</div>
+        <span class="brand-name">GEDE BALI <em>TRANS</em></span>
+      </a>
+      <nav class="top-nav">
+        <a href="index.html">Beranda</a>
+        <a href="index.html#layanan">Armada &amp; Layanan</a>
+        <a href="portofolio.html">Portofolio</a>
+        <a href="galeri.html" class="active-link">Galeri</a>
+        <a href="index.html#testimoni">Testimoni</a>
+      </nav>
+    </div>
+    <div class="topbar-sub">
+      <a href="index.html" class="btn-pill-dark">← Kembali ke Beranda</a>
+      <a href="portofolio.html" class="btn-pill-dark">Lihat Portofolio →</a>
+      <a href="index.html#layanan" class="btn-pill-green">Pesan Armada / Tour</a>
+    </div>
+  </header>
+
+  <main class="page-section">
+    <div class="sec-kicker">RUANGAN KHUSUS DOKUMENTASI VISUAL</div>
+    <h1 class="sec-heading">Galeri Wisata &amp; Armada</h1>
+    <p class="sec-sub">
+      Koleksi foto destinasi wisata Bali dan unit kendaraan GEDE BALI TRANS. Geser showcase di atas atau jelajahi seluruh koleksi galeri.
+    </p>
+
+    <div class="coverflow-wrapper" style="margin-bottom:28px;">
+      <div class="coverflow-topbar">
+        <span class="coverflow-badge">✦ Galeri Unggulan (Bergantian • Bisa Digeser &amp; Diklik)</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-dark-outline btn-sm" onclick="stepGalCf(-1)">‹ Kiri</button>
+          <button type="button" class="btn btn-dark-outline btn-sm" onclick="stepGalCf(1)">Kanan ›</button>
+        </div>
+      </div>
+      <div class="coverflow-stage" id="galCfStage" style="height:360px;"></div>
+    </div>
+
+    <div class="media-grid" id="galFullGrid"></div>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 <strong>GEDE BALI TRANS</strong> — Halaman Galeri.</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="db.js"></script>
+  <script src="brand-ui.js"></script>
+  <script>
+    let galIdx = 0;
+    let galTimer = null;
+
+    function updateGalCf() {
+      const items = document.querySelectorAll("#galCfStage .cf-item");
+      const total = items.length;
+      items.forEach((el, idx) => {
+        el.classList.remove("cf-center", "cf-left-1", "cf-right-1", "cf-left-2", "cf-right-2", "cf-hidden");
+        let diff = (idx - galIdx + total) % total;
+        if (diff > total / 2) diff -= total;
+        if (diff === 0) el.classList.add("cf-center");
+        else if (diff === -1) el.classList.add("cf-left-1");
+        else if (diff === 1) el.classList.add("cf-right-1");
+        else if (diff === -2) el.classList.add("cf-left-2");
+        else if (diff === 2) el.classList.add("cf-right-2");
+        else el.classList.add("cf-hidden");
+      });
+    }
+
+    function stepGalCf(dir) {
+      const total = document.querySelectorAll("#galCfStage .cf-item").length;
+      if (!total) return;
+      galIdx = (galIdx + dir + total) % total;
+      updateGalCf();
+    }
+
+    async function initGaleriPage() {
+      const items = await DB.getGallery();
+      const stage = document.getElementById("galCfStage");
+      const fullGrid = document.getElementById("galFullGrid");
+
+      if (!items.length) {
+        stage.innerHTML = `<p style="color:var(--text-secondary);">Belum ada item galeri.</p>`;
+        return;
+      }
+
+      stage.innerHTML = items
+        .map(
+          (g, i) => `
+          <div class="cf-item" onclick="galIdx=${i};updateGalCf();">
+            <div class="media-card">
+              <img src="${g.photo_url}" alt="${g.title}" loading="lazy" />
+              <div class="media-card-body">
+                <div class="media-card-title">${g.title}</div>
+                <p class="media-card-desc">${g.caption || ""}</p>
+              </div>
+            </div>
+          </div>`
+        )
+        .join("");
+
+      fullGrid.innerHTML = items
+        .map(
+          (g) => `
+          <div class="media-card">
+            <img src="${g.photo_url}" alt="${g.title}" loading="lazy" />
+            <div class="media-card-body">
+              <div class="media-card-title">${g.title}</div>
+              <p class="media-card-desc">${g.caption || ""}</p>
+            </div>
+          </div>`
+        )
+        .join("");
+
+      updateGalCf();
+      galTimer = setInterval(() => stepGalCf(1), 3600);
+      stage.addEventListener("mouseenter", () => clearInterval(galTimer));
+      stage.addEventListener("touchstart", () => clearInterval(galTimer));
+    }
+
+    window.addEventListener("DOMContentLoaded", initGaleriPage);
+  </script>
+</body>
+</html>
