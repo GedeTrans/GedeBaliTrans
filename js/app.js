@@ -1,0 +1,731 @@
+// =========================================================================
+// CORE ENGINE GEDE BALI TRANS (TERINTEGRASI SUPABASE CLOUD + LOCAL FALLBACK)
+// =========================================================================
+
+const DEFAULT_DATA = {
+  settings: {
+    brandName: GBT_CONFIG.brand.name,
+    tagline: GBT_CONFIG.brand.tagline,
+    logoUrl: GBT_CONFIG.brand.logoUrl,
+    heroBgImage: GBT_CONFIG.brand.heroBgImage,
+    address: GBT_CONFIG.brand.address,
+    email: GBT_CONFIG.brand.email
+  },
+  categories: [
+    "Paket Tour",
+    "Rental Mobil",
+    "Rental Motor",
+    "Antar Jemput Kantor/Sekolah"
+  ],
+  deliveryZones: [
+    { id: "z1", name: "Bandara Ngurah Rai (DPS)", fee: 50000 },
+    { id: "z2", name: "Kuta / Seminyak / Legian", fee: 75000 },
+    { id: "z3", name: "Denpasar / Sanur", fee: 75000 },
+    { id: "z4", name: "Canggu / Nusa Dua / Jimbaran", fee: 100000 },
+    { id: "z5", name: "Ubud / Gianyar", fee: 150000 }
+  ],
+  services: [
+    {
+      id: "srv1",
+      title: "Paket Tour Bali 3D2N (Nusa Penida & Ubud)",
+      category: "Paket Tour",
+      priceDaily: 1500000,
+      priceWeekly: 4200000,
+      priceMonthly: 15000000,
+      unitLabel: "pax / hari",
+      specs: "Mobil Private + Driver + BBM + Tiket Fastboat & Wisata",
+      popular: true,
+      active: true,
+      photos: [
+        "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1555400038-63f5ba517a47?auto=format&fit=crop&w=800&q=80"
+      ]
+    },
+    {
+      id: "srv2",
+      title: "Toyota Innova Reborn (Diesel AT/MT)",
+      category: "Rental Mobil",
+      priceDaily: 750000,
+      priceWeekly: 4800000,
+      priceMonthly: 16500000,
+      unitLabel: "Hari",
+      specs: "7 Kursi • AC Double Blower • Bisa Lepas Kunci / +Driver",
+      popular: true,
+      active: true,
+      photos: [
+        "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=800&q=80"
+      ]
+    },
+    {
+      id: "srv3",
+      title: "Toyota Avanza Facelift / Veloz",
+      category: "Rental Mobil",
+      priceDaily: 350000,
+      priceWeekly: 2200000,
+      priceMonthly: 7500000,
+      unitLabel: "Hari",
+      specs: "7 Kursi • Irit BBM • Nyaman Keluarga & Wisata",
+      popular: true,
+      active: true,
+      photos: [
+        "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80"
+      ]
+    },
+    {
+      id: "srv4",
+      title: "Toyota HiAce Commuter / Premio VIP",
+      category: "Rental Mobil",
+      priceDaily: 1100000,
+      priceWeekly: 7000000,
+      priceMonthly: 24000000,
+      unitLabel: "Hari",
+      specs: "14 Kursi • Rombongan & Event • Termasuk Driver + BBM",
+      popular: true,
+      active: true,
+      photos: [
+        "https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=800&q=80"
+      ]
+    },
+    {
+      id: "srv5",
+      title: "Yamaha NMAX 155 / Honda PCX 160",
+      category: "Rental Motor",
+      priceDaily: 120000,
+      priceWeekly: 750000,
+      priceMonthly: 2400000,
+      unitLabel: "Hari",
+      specs: "2 Helm SNI • Jas Hujan • Phone Holder • Unit Tahun Muda",
+      popular: true,
+      active: true,
+      photos: [
+        "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=800&q=80"
+      ]
+    },
+    {
+      id: "srv6",
+      title: "Langganan Antar Jemput Kantor & Sekolah",
+      category: "Antar Jemput Kantor/Sekolah",
+      priceDaily: 150000,
+      priceWeekly: 850000,
+      priceMonthly: 2800000,
+      unitLabel: "Hari / Paket",
+      specs: "Area Badung & Denpasar • Tepat Waktu • Driver Tetap & Ramah",
+      popular: false,
+      active: true,
+      photos: [
+        "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=800&q=80"
+      ]
+    }
+  ],
+  testimonials: [
+    {
+      id: "t1",
+      name: "Budi Santoso & Keluarga",
+      origin: "Jakarta",
+      rating: 5,
+      message: "Pelayanan luar biasa! Mobil bersih wangi, driver sangat tepat waktu dan paham rute wisata Bali.",
+      photo: "https://images.unsplash.com/photo-1527631746610-bca00a040d60?auto=format&fit=crop&w=600&q=80",
+      approved: true
+    },
+    {
+      id: "t2",
+      name: "Sarah Wilson",
+      origin: "Melbourne, Australia",
+      rating: 5,
+      message: "Best car rental & Nusa Penida tour in Bali! Super smooth airport delivery and very friendly driver.",
+      photo: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=600&q=80",
+      approved: true
+    },
+    {
+      id: "t3",
+      name: "I Wayan Sudarma",
+      origin: "Denpasar, Bali",
+      rating: 5,
+      message: "Langganan antar jemput anak sekolah di area Badung-Denpasar. Sangat amanah dan tepat waktu.",
+      photo: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80",
+      approved: true
+    },
+    {
+      id: "t4",
+      name: "Kenji Takahashi",
+      origin: "Tokyo, Japan",
+      rating: 5,
+      message: "Toyota Innova Reborn was spotless. Easy booking via WhatsApp and transparent pricing.",
+      photo: "https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=600&q=80",
+      approved: true
+    },
+    {
+      id: "t5",
+      name: "Putri Maharani",
+      origin: "Surabaya",
+      rating: 5,
+      message: "Sewa NMAX diantar langsung ke hotel Kuta, proses cepat tanpa ribet. Pasti repeat order!",
+      photo: "https://images.unsplash.com/photo-1555400038-63f5ba517a47?auto=format&fit=crop&w=600&q=80",
+      approved: true
+    }
+  ],
+  gallery: [
+    { id: "g1", type: "Galery", title: "Armada Siap Jalan Bandara Ngurah Rai", img: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=800&q=80" },
+    { id: "g2", type: "Galery", title: "Wisata Kelingking Beach Nusa Penida", img: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80" },
+    { id: "g3", type: "Portofolio", title: "Event Transport VIP Summit Bali", img: "https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&w=800&q=80" },
+    { id: "g4", type: "Portofolio", title: "Kerjasama Shuttle Karyawan Hotel Badung", img: "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=800&q=80" }
+  ],
+  waAdmins: GBT_CONFIG.whatsapp.admins,
+  orders: []
+};
+
+function getStore() {
+  const saved = localStorage.getItem("GBT_STORE_V1");
+  if (!saved) {
+    localStorage.setItem("GBT_STORE_V1", JSON.stringify(DEFAULT_DATA));
+    return JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
+  return JSON.parse(saved);
+}
+
+function saveStore(data) {
+  localStorage.setItem("GBT_STORE_V1", JSON.stringify(data));
+}
+
+function formatRupiah(num) {
+  return "Rp " + Number(num || 0).toLocaleString("id-ID");
+}
+
+function applyGlobalBranding() {
+  const store = getStore();
+  const s = store.settings;
+
+  document.querySelectorAll(".js-logo").forEach(el => {
+    el.src = s.logoUrl || "assets/logo.png";
+  });
+  document.querySelectorAll(".js-tagline").forEach(el => {
+    el.textContent = s.tagline;
+  });
+  document.querySelectorAll(".js-address").forEach(el => {
+    el.textContent = s.address;
+  });
+  document.querySelectorAll(".js-email").forEach(el => {
+    el.textContent = s.email;
+  });
+
+  const heroEl = document.getElementById("heroSection");
+  if (heroEl) {
+    if (s.heroBgImage && s.heroBgImage.trim() !== "") {
+      heroEl.style.backgroundImage = `url('${s.heroBgImage}')`;
+    } else {
+      heroEl.style.backgroundImage = "";
+    }
+  }
+
+  const activeWa = (store.waAdmins || []).find(a => a.active);
+  const topWaBtn = document.getElementById("topWaBtn");
+  if (topWaBtn && activeWa) {
+    topWaBtn.href = `https://wa.me/${activeWa.phone}?text=${encodeURIComponent("Halo Gede Bali Trans, saya ingin tanya informasi layanan.")}`;
+  }
+}
+
+class SmoothCoverflow {
+  constructor(stageId, dotsId, prevBtnId, nextBtnId, intervalMs = 3400) {
+    this.stage = document.getElementById(stageId);
+    this.dotsContainer = document.getElementById(dotsId);
+    this.prevBtn = document.getElementById(prevBtnId);
+    this.nextBtn = document.getElementById(nextBtnId);
+    this.intervalMs = intervalMs;
+    this.currentIndex = 0;
+    this.timer = null;
+  }
+
+  init() {
+    if (!this.stage) return;
+    this.slides = Array.from(this.stage.querySelectorAll(".cf-slide"));
+    if (this.slides.length === 0) return;
+
+    this.renderDots();
+    this.updatePositions();
+    this.bindEvents();
+    this.startAutoPlay();
+  }
+
+  renderDots() {
+    if (!this.dotsContainer) return;
+    this.dotsContainer.innerHTML = this.slides.map((_, idx) =>
+      `<span class="cf-dot ${idx === this.currentIndex ? 'active' : ''}" data-idx="${idx}"></span>`
+    ).join("");
+
+    this.dotsContainer.querySelectorAll(".cf-dot").forEach(dot => {
+      dot.addEventListener("click", () => this.goTo(parseInt(dot.dataset.idx, 10)));
+    });
+  }
+
+  updatePositions() {
+    const total = this.slides.length;
+    this.slides.forEach((slide, i) => {
+      slide.classList.remove("pos-center", "pos-left-1", "pos-right-1", "pos-left-2", "pos-right-2", "pos-hidden");
+      let diff = (i - this.currentIndex + total) % total;
+      if (diff > total / 2) diff -= total;
+
+      if (diff === 0) slide.classList.add("pos-center");
+      else if (diff === -1) slide.classList.add("pos-left-1");
+      else if (diff === 1) slide.classList.add("pos-right-1");
+      else if (diff === -2) slide.classList.add("pos-left-2");
+      else if (diff === 2) slide.classList.add("pos-right-2");
+      else slide.classList.add("pos-hidden");
+    });
+
+    if (this.dotsContainer) {
+      this.dotsContainer.querySelectorAll(".cf-dot").forEach((d, idx) => {
+        d.classList.toggle("active", idx === this.currentIndex);
+      });
+    }
+  }
+
+  goTo(index) {
+    const total = this.slides.length;
+    this.currentIndex = (index + total) % total;
+    this.updatePositions();
+  }
+
+  next() { this.goTo(this.currentIndex + 1); }
+  prev() { this.goTo(this.currentIndex - 1); }
+
+  startAutoPlay() {
+    this.stopAutoPlay();
+    this.timer = setInterval(() => this.next(), this.intervalMs);
+  }
+
+  stopAutoPlay() {
+    if (this.timer) clearInterval(this.timer);
+  }
+
+  bindEvents() {
+    if (this.prevBtn) this.prevBtn.onclick = () => { this.prev(); this.startAutoPlay(); };
+    if (this.nextBtn) this.nextBtn.onclick = () => { this.next(); this.startAutoPlay(); };
+
+    this.slides.forEach((slide, idx) => {
+      slide.addEventListener("click", (e) => {
+        if (idx !== this.currentIndex && !e.target.closest("button")) {
+          this.goTo(idx);
+          this.startAutoPlay();
+        }
+      });
+    });
+
+    this.stage.addEventListener("mouseenter", () => this.stopAutoPlay());
+    this.stage.addEventListener("mouseleave", () => this.startAutoPlay());
+  }
+}
+
+let activeCategory = "ALL";
+let popularCoverflow = null;
+let testiCoverflow = null;
+
+function renderHomeServices() {
+  const store = getStore();
+  const activeServices = store.services.filter(s => s.active);
+
+  const tabsEl = document.getElementById("categoryTabs");
+  if (tabsEl) {
+    let html = `<button class="cat-tab ${activeCategory === 'ALL' ? 'active' : ''}" onclick="filterCategory('ALL')">Semua Layanan</button>`;
+    store.categories.forEach(cat => {
+      html += `<button class="cat-tab ${activeCategory === cat ? 'active' : ''}" onclick="filterCategory('${cat}')">${cat}</button>`;
+    });
+    tabsEl.innerHTML = html;
+  }
+
+  const popStage = document.getElementById("popularStage");
+  if (popStage) {
+    if (popularCoverflow) popularCoverflow.stopAutoPlay();
+    const popularItems = activeServices.filter(s => s.popular);
+    const listToUse = popularItems.length >= 3 ? popularItems : activeServices;
+    popStage.innerHTML = listToUse.map(srv => `
+      <div class="cf-slide">
+        <img class="cf-img" src="${srv.photos[0] || ''}" alt="${srv.title}">
+        <div class="cf-body">
+          <span class="cf-badge">⭐ POPULER • ${srv.category}</span>
+          <h4>${srv.title}</h4>
+          <p style="font-size:0.82rem; color:#cbd5e1; margin-bottom:8px;">${srv.specs}</p>
+          <div class="cf-price">${formatRupiah(srv.priceDaily)} <span style="font-size:0.78rem; color:#9ca3af;">/ ${srv.unitLabel}</span></div>
+          <button class="btn-book-wa" onclick="openBookingModal('${srv.id}')">💬 Hitung & Pesan WhatsApp</button>
+        </div>
+      </div>
+    `).join("");
+
+    popularCoverflow = new SmoothCoverflow("popularStage", "popularDots", "popPrev", "popNext", 3200);
+    popularCoverflow.init();
+  }
+
+  const gridEl = document.getElementById("servicesGrid");
+  if (gridEl) {
+    const filtered = activeCategory === "ALL"
+      ? activeServices
+      : activeServices.filter(s => s.category === activeCategory);
+
+    gridEl.innerHTML = filtered.map(srv => `
+      <div class="service-card">
+        <div class="card-img-wrap">
+          <img src="${srv.photos[0] || ''}" alt="${srv.title}">
+          ${srv.photos.length > 1 ? `<span class="photo-count-badge">📷 ${srv.photos.length} Foto</span>` : ""}
+        </div>
+        <div class="card-content">
+          <div>
+            <div class="card-cat">${srv.category}</div>
+            <h4 class="card-title">${srv.title}</h4>
+            <p class="card-specs">${srv.specs}</p>
+          </div>
+          <div>
+            <div class="card-price-row">
+              <span class="price-unit">Mulai dari</span>
+              <div>
+                <span class="price-val">${formatRupiah(srv.priceDaily)}</span>
+                <span class="price-unit">/ ${srv.unitLabel}</span>
+              </div>
+            </div>
+            <button class="btn-book-wa" onclick="openBookingModal('${srv.id}')">💬 Pesan Sekarang</button>
+          </div>
+        </div>
+      </div>
+    `).join("");
+  }
+}
+
+function filterCategory(cat) {
+  activeCategory = cat;
+  renderHomeServices();
+}
+
+function renderTestimonialsShowcase() {
+  const store = getStore();
+  const stage = document.getElementById("testiStage");
+  if (!stage) return;
+
+  if (testiCoverflow) testiCoverflow.stopAutoPlay();
+  const approvedList = store.testimonials.filter(t => t.approved);
+  stage.innerHTML = approvedList.map(t => `
+    <div class="cf-slide testi-slide-card">
+      ${t.photo ? `<img class="testi-trip-photo" src="${t.photo}" alt="Foto ${t.name}">` : ""}
+      <div class="testi-stars">${"★".repeat(t.rating || 5)}</div>
+      <p class="testi-quote">"${t.message}"</p>
+      <h4 style="font-size:1rem; font-weight:800;">${t.name}</h4>
+      <span style="font-size:0.78rem; color:#fca5a5;">${t.origin || "Customer Bali"}</span>
+    </div>
+  `).join("");
+
+  testiCoverflow = new SmoothCoverflow("testiStage", "testiDots", "testiPrev", "testiNext", 3800);
+  testiCoverflow.init();
+}
+
+async function handleTestiSubmit(e) {
+  e.preventDefault();
+  const submitBtn = e.target.querySelector("button[type='submit']");
+  if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "⏳ Mengirim..."; }
+
+  const name = document.getElementById("testiName").value.trim();
+  const origin = document.getElementById("testiOrigin").value.trim();
+  const rating = parseInt(document.getElementById("testiRating").value, 10);
+  const message = document.getElementById("testiMessage").value.trim();
+  const fileInput = document.getElementById("testiPhotoInput");
+  const photoFile = (fileInput && fileInput.files && fileInput.files[0]) ? fileInput.files[0] : null;
+
+  const isCloud = (typeof GBT_SUPABASE !== "undefined" && GBT_SUPABASE.hasCredentials());
+  const newTesti = {
+    id: "t_" + Date.now(),
+    name,
+    origin: origin || "Pelanggan Gede Bali Trans",
+    rating,
+    message,
+    photo: photoFile || "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=600&q=80",
+    approved: !isCloud // Jika Cloud Supabase aktif, tunggu moderasi Admin (approved: false)
+  };
+
+  if (isCloud) {
+    await GBT_SUPABASE.submitPublicTestimonial(newTesti);
+    e.target.reset();
+    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "🚀 Kirim Testimoni ke Showcase"; }
+    alert("Terima kasih! Testimoni & foto Anda terkirim ke server dan akan tampil setelah disetujui Admin.");
+    return;
+  }
+
+  // Fallback Mode Lokal
+  if (photoFile) {
+    newTesti.photo = await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => resolve(ev.target.result);
+      reader.readAsDataURL(photoFile);
+    });
+  }
+  const store = getStore();
+  store.testimonials.unshift(newTesti);
+  saveStore(store);
+  e.target.reset();
+  if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "🚀 Kirim Testimoni ke Showcase"; }
+  renderTestimonialsShowcase();
+  alert("Terima kasih! Testimoni & foto Anda berhasil ditambahkan ke Showcase.");
+}
+
+let selectedService = null;
+let selectedDurationType = "daily";
+
+function openBookingModal(serviceId) {
+  const store = getStore();
+  selectedService = store.services.find(s => s.id === serviceId);
+  if (!selectedService) return;
+
+  document.getElementById("modalSrvTitle").textContent = selectedService.title;
+  document.getElementById("modalSrvSpecs").textContent = selectedService.specs;
+  document.getElementById("modalSrvImg").src = selectedService.photos[0] || "";
+
+  const zoneSelect = document.getElementById("deliveryZoneSelect");
+  zoneSelect.innerHTML = store.deliveryZones.map(z =>
+    `<option value="${z.fee}">${z.name} (+${formatRupiah(z.fee)})</option>`
+  ).join("");
+
+  const adminSelect = document.getElementById("waAdminSelect");
+  const activeAdmins = store.waAdmins.filter(a => a.active);
+  adminSelect.innerHTML = activeAdmins.map(a =>
+    `<option value="${a.phone}">${a.name} (${a.phone})</option>`
+  ).join("");
+
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const nextDay = new Date();
+  nextDay.setDate(nextDay.getDate() + 2);
+
+  document.getElementById("startDate").value = tomorrow.toISOString().split("T")[0];
+  document.getElementById("endDate").value = nextDay.toISOString().split("T")[0];
+
+  setDurationType("daily");
+  document.getElementById("bookingModal").classList.add("open");
+}
+
+function closeBookingModal() {
+  document.getElementById("bookingModal").classList.remove("open");
+}
+
+function setDurationType(type) {
+  selectedDurationType = type;
+  document.querySelectorAll(".dur-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.type === type);
+  });
+  calculateTotal();
+}
+
+function calculateTotal() {
+  if (!selectedService) return;
+
+  const startStr = document.getElementById("startDate").value;
+  const endStr = document.getElementById("endDate").value;
+  let days = 1;
+
+  if (startStr && endStr) {
+    const d1 = new Date(startStr);
+    const d2 = new Date(endStr);
+    days = Math.max(1, Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24)));
+  }
+
+  let baseSubtotal = 0;
+  let durationLabel = "";
+
+  if (selectedDurationType === "daily") {
+    baseSubtotal = selectedService.priceDaily * days;
+    durationLabel = `${days} Hari (${formatRupiah(selectedService.priceDaily)}/hari)`;
+  } else if (selectedDurationType === "weekly") {
+    const weeks = Math.max(1, Math.ceil(days / 7));
+    baseSubtotal = (selectedService.priceWeekly || selectedService.priceDaily * 6) * weeks;
+    durationLabel = `${weeks} Minggu (${days} Hari)`;
+  } else if (selectedDurationType === "monthly") {
+    const months = Math.max(1, Math.ceil(days / 30));
+    baseSubtotal = (selectedService.priceMonthly || selectedService.priceDaily * 25) * months;
+    durationLabel = `${months} Bulan (${days} Hari)`;
+  }
+
+  const isDelivery = document.getElementById("deliveryToggle").checked;
+  const zoneWrapper = document.getElementById("deliveryZoneWrapper");
+  zoneWrapper.style.display = isDelivery ? "block" : "none";
+
+  const deliveryFee = isDelivery ? parseInt(document.getElementById("deliveryZoneSelect").value || 0, 10) : 0;
+  const grandTotal = baseSubtotal + deliveryFee;
+
+  document.getElementById("sumDurationText").textContent = durationLabel;
+  document.getElementById("sumBasePrice").textContent = formatRupiah(baseSubtotal);
+  document.getElementById("sumDeliveryFee").textContent = formatRupiah(deliveryFee);
+  document.getElementById("sumGrandTotal").textContent = formatRupiah(grandTotal);
+
+  return { startStr, endStr, durationLabel, baseSubtotal, deliveryFee, grandTotal, isDelivery };
+}
+
+async function submitBookingToWhatsApp() {
+  const calc = calculateTotal();
+  if (!calc || !selectedService) return;
+
+  const custName = document.getElementById("custName").value.trim() || "Calon Pelanggan";
+  const custPhone = document.getElementById("custPhone").value.trim() || "-";
+  const adminPhone = document.getElementById("waAdminSelect").value;
+  const zoneSelect = document.getElementById("deliveryZoneSelect");
+  const deliveryZoneText = calc.isDelivery ? zoneSelect.options[zoneSelect.selectedIndex].text : "Ambil di Pool / Tanpa Antar";
+
+  const store = getStore();
+  const newOrder = {
+    id: "ORD-" + Date.now(),
+    customerName: custName,
+    customerPhone: custPhone,
+    serviceName: selectedService.title,
+    startDate: calc.startStr,
+    endDate: calc.endStr,
+    duration: calc.durationLabel,
+    deliveryOption: deliveryZoneText,
+    totalPrice: formatRupiah(calc.grandTotal),
+    remindedH1: false,
+    createdAt: new Date().toISOString()
+  };
+
+  store.orders.unshift(newOrder);
+  saveStore(store);
+
+  if (typeof GBT_SUPABASE !== "undefined" && GBT_SUPABASE.hasCredentials()) {
+    await GBT_SUPABASE.insertOrder(newOrder);
+  }
+
+  triggerEmailNotification(newOrder);
+
+  const waText = `Om Swastiastu / Halo *GEDE BALI TRANS*, saya ingin memesan layanan berikut:
+
+*Nama:* ${custName}
+*No. HP/WA:* ${custPhone}
+*Layanan:* ${selectedService.title}
+*Tanggal:* ${calc.startStr} s/d ${calc.endStr}
+*Paket Durasi:* ${calc.durationLabel}
+*Opsi Antar Jemput:* ${deliveryZoneText}
+*Estimasi Total:* *${formatRupiah(calc.grandTotal)}*
+
+Mohon konfirmasi ketersediaannya. Terima kasih!`;
+
+  window.open(`https://wa.me/${adminPhone}?text=${encodeURIComponent(waText)}`, "_blank");
+  closeBookingModal();
+}
+
+async function triggerEmailNotification(orderData) {
+  if (!GBT_CONFIG.emailNotification.enabled || GBT_CONFIG.emailNotification.publicKey.includes("ISI_")) return;
+  try {
+    await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        service_id: GBT_CONFIG.emailNotification.serviceId,
+        template_id: GBT_CONFIG.emailNotification.templateIdBooking,
+        user_id: GBT_CONFIG.emailNotification.publicKey,
+        template_params: {
+          to_email: GBT_CONFIG.emailNotification.adminEmailTarget,
+          customer_name: orderData.customerName,
+          service_name: orderData.serviceName,
+          start_date: orderData.startDate,
+          total_price: orderData.totalPrice
+        }
+      })
+    });
+  } catch (err) {
+    console.warn("Email notification skip:", err);
+  }
+}
+
+function checkH1Reminders() {
+  if (!GBT_CONFIG.reminderH1.enabled) return;
+  const store = getStore();
+  const now = new Date();
+  let updated = false;
+
+  store.orders.forEach(ord => {
+    if (ord.remindedH1 || !ord.startDate) return;
+    const start = new Date(ord.startDate + "T08:00:00");
+    const diffHours = (start - now) / (1000 * 60 * 60);
+
+    if (diffHours > 0 && diffHours <= GBT_CONFIG.reminderH1.hoursBefore) {
+      ord.remindedH1 = true;
+      updated = true;
+    }
+  });
+
+  if (updated) saveStore(store);
+}
+
+function toggleAIChat() {
+  const win = document.getElementById("aiChatWindow");
+  if (win) win.classList.toggle("open");
+}
+
+async function sendAIMessage() {
+  const input = document.getElementById("aiUserInput");
+  const msgBox = document.getElementById("aiChatMessages");
+  const text = input.value.trim();
+  if (!text) return;
+
+  msgBox.innerHTML += `<div class="msg-user">${text}</div>`;
+  input.value = "";
+  msgBox.scrollTop = msgBox.scrollHeight;
+
+  const loadingId = "ai_load_" + Date.now();
+  msgBox.innerHTML += `<div class="msg-bot" id="${loadingId}">Sedang mengetik...</div>`;
+  msgBox.scrollTop = msgBox.scrollHeight;
+
+  const store = getStore();
+  const catalogContext = store.services.filter(s => s.active).map(s =>
+    `- ${s.title} (${s.category}): Harian ${formatRupiah(s.priceDaily)}, Mingguan ${formatRupiah(s.priceWeekly)}, Bulanan ${formatRupiah(s.priceMonthly)}`
+  ).join("\n");
+
+  if (GBT_CONFIG.geminiAI.apiKey && !GBT_CONFIG.geminiAI.apiKey.includes("ISI_")) {
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GBT_CONFIG.geminiAI.model}:generateContent?key=${GBT_CONFIG.geminiAI.apiKey}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: GBT_CONFIG.geminiAI.systemInstruction + "\n\nDAFTAR HARGA TERBARU:\n" + catalogContext }]
+          },
+          contents: [{ role: "user", parts: [{ text }] }]
+        })
+      });
+      const data = await res.json();
+      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Om Swastiastu, silakan hubungi WhatsApp Admin kami untuk info lengkap.";
+      document.getElementById(loadingId).innerHTML = reply.replace(/\n/g, "<br>");
+      msgBox.scrollTop = msgBox.scrollHeight;
+      return;
+    } catch (e) {
+      console.error("Gemini API error:", e);
+    }
+  }
+
+  const lower = text.toLowerCase();
+  let fallbackReply = "";
+  if (lower.includes("swastiastu") || lower.includes("kuda") || lower.includes("napi") || lower.includes("kenken") || lower.includes("tiang")) {
+    fallbackReply = "Om Swastiastu Semeton! Tiang Bli Gede saking <b>Gede Bali Trans</b>. Wenten paket tour Bali, sewa mobil (lepas kunci utawi sareng sopir), sewa motor, lan antar jemput. Sewa mobil ngawit Rp 350.000/rahina. Raris klik tombol WhatsApp Admin mangda gelis katanganin!";
+  } else if (lower.includes("price") || lower.includes("rent") || lower.includes("tour") || lower.includes("hello") || lower.includes("hi")) {
+    fallbackReply = "Hello! Welcome to <b>Gede Bali Trans</b>. Car rental starts from Rp 350,000/day, Motorbike from Rp 120,000/day, and Bali Tour Packages from Rp 1,500,000. Click any service card to calculate your dates & airport delivery!";
+  } else {
+    fallbackReply = "Halo Kak! Selamat datang di <b>Gede Bali Trans</b> (<i>melangkah demi masa depan</i>). Kami melayani Paket Tour Bali, Rental Mobil mulai Rp 350rb/hari, Rental Motor mulai Rp 120rb/hari, dan Antar Jemput Kantor/Sekolah. Silakan klik tombol <b>Pesan Sekarang</b> pada layanan pilihan Anda!";
+  }
+  document.getElementById(loadingId).innerHTML = fallbackReply;
+  msgBox.scrollTop = msgBox.scrollHeight;
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  applyGlobalBranding();
+  renderHomeServices();
+  renderTestimonialsShowcase();
+  checkH1Reminders();
+
+  // Sinkronisasi otomatis dari Supabase Cloud jika kredensial sudah diisi di config.js
+  if (typeof GBT_SUPABASE !== "undefined" && GBT_SUPABASE.hasCredentials()) {
+    const cloudData = await GBT_SUPABASE.pullAllData(getStore());
+    saveStore(cloudData);
+    applyGlobalBranding();
+    renderHomeServices();
+    renderTestimonialsShowcase();
+    document.dispatchEvent(new CustomEvent("gbt:cloud-synced", { detail: cloudData }));
+  }
+});

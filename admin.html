@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Admin Lengkap — GEDE BALI TRANS</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .admin-wrap { max-width: 1200px; margin: 30px auto; padding: 0 5%; }
+    .admin-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .adm-tab { background: #1e0b0b; color: #e2e8f0; border: 1px solid rgba(255,255,255,0.12); padding: 10px 16px; border-radius: 10px; cursor: pointer; font-weight: 700; }
+    .adm-tab.active { background: var(--primary-red); color: #fff; }
+    .adm-panel { display: none; background: #180909; border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 24px; }
+    .adm-panel.active { display: block; }
+    table.adm-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 0.9rem; }
+    table.adm-table th, table.adm-table td { border-bottom: 1px solid rgba(255,255,255,0.1); padding: 12px 10px; text-align: left; }
+    .badge-on { background: #166534; color: #bbf7d0; padding: 3px 9px; border-radius: 50px; font-size: 0.75rem; }
+    .badge-off { background: #7f1d1d; color: #fecaca; padding: 3px 9px; border-radius: 50px; font-size: 0.75rem; }
+    .btn-sm { padding: 6px 11px; border-radius: 7px; border: none; cursor: pointer; font-weight: 600; font-size: 0.8rem; }
+    .sync-status { font-size: 0.8rem; padding: 5px 12px; border-radius: 50px; background: rgba(255,255,255,0.08); color: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="brand-box">
+      <img class="js-logo" src="assets/logo.png" alt="Logo">
+      <div class="brand-text">
+        <h1>ADMIN PANEL <span>GEDE BALI TRANS</span></h1>
+        <p>Pengaturan Lengkap Website, Armada, Harga, Testimoni & Reminder H-1</p>
+      </div>
+    </a>
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <span id="cloudBadge" class="sync-status">⏳ Memeriksa Koneksi...</span>
+      <button id="btnLogout" class="btn-admin-link" style="display:none; cursor:pointer;" onclick="logoutAdmin()">Keluar</button>
+      <a href="index.html" class="btn-primary">🌐 Lihat Website Utama</a>
+    </div>
+  </header>
+
+  <div class="admin-wrap" id="adminLoginBox" style="max-width:440px; text-align:center; background:#180909; padding:32px; border-radius:18px; border:1px solid rgba(255,255,255,0.12);">
+    <h3 style="margin-bottom:8px;">🔐 Login Admin</h3>
+    <p id="loginHintText" style="font-size:0.85rem; color:#9ca3af; margin-bottom:18px;">Masuk menggunakan akun Admin Supabase atau password lokal <code>admin123</code></p>
+    <input type="email" id="adminEmailInput" class="form-control" placeholder="Email Admin Supabase (opsional jika lokal)" style="margin-bottom:10px;">
+    <input type="password" id="adminPassInput" class="form-control" placeholder="Password Admin" style="margin-bottom:12px;" onkeypress="if(event.key==='Enter') loginAdmin()">
+    <button id="btnLoginSubmit" class="btn-primary" style="width:100%; justify-content:center;" onclick="loginAdmin()">Masuk Dashboard</button>
+  </div>
+
+  <div class="admin-wrap" id="adminDashboard" style="display:none;">
+    <div class="admin-tabs">
+      <button class="adm-tab active" onclick="switchAdmTab('tabGeneral', this)">1. Logo, Tagline & Background</button>
+      <button class="adm-tab" onclick="switchAdmTab('tabServices', this)">2. Kategori & Layanan (Multi-Foto)</button>
+      <button class="adm-tab" onclick="switchAdmTab('tabDelivery', this)">3. Ongkos Antar & Kontak WA</button>
+      <button class="adm-tab" onclick="switchAdmTab('tabTesti', this)">4. Filter Testimoni</button>
+      <button class="adm-tab" onclick="switchAdmTab('tabGallery', this)">5. Update Galery & Portofolio</button>
+      <button class="adm-tab" onclick="switchAdmTab('tabOrders', this)">6. Orderan & Reminder H-1</button>
+    </div>
+
+    <!-- TAB 1: SETTING UMUM -->
+    <div class="adm-panel active" id="tabGeneral">
+      <h3 style="margin-bottom:16px;">Pengaturan Tampilan Beranda & Identitas</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Tagline Website</label>
+          <input type="text" id="setTagline" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Email Bisnis</label>
+          <input type="email" id="setEmail" class="form-control">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Alamat Kantor / Pool (Tampil di Footer & Halaman Kontak)</label>
+        <input type="text" id="setAddress" class="form-control">
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Ganti Logo Website (Upload File Gambar)</label>
+          <input type="file" id="setLogoFile" class="form-control" accept="image/*">
+        </div>
+        <div class="form-group">
+          <label>Ganti Background Beranda (Upload Foto — Kosongkan untuk Default Dark Merah)</label>
+          <input type="file" id="setHeroBgFile" class="form-control" accept="image/*">
+          <button type="button" class="btn-sm" style="margin-top:6px; background:#4a0000; color:#fff;" onclick="resetHeroBg()">Reset ke Default Dark Merah</button>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="saveGeneralSettings(this)">💾 Simpan Pengaturan Umum</button>
+    </div>
+
+    <!-- TAB 2: KATEGORI & LAYANAN -->
+    <div class="adm-panel" id="tabServices">
+      <h3 style="margin-bottom:14px;">Kelola Kategori Layanan</h3>
+      <div style="display:flex; gap:10px; margin-bottom:14px;">
+        <input type="text" id="newCategoryName" class="form-control" placeholder="Nama kategori baru (misal: Sewa Bus Pariwisata)">
+        <button class="btn-primary" onclick="addCategory()">+ Tambah Kategori</button>
+      </div>
+      <div id="categoryBadgeList" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:28px;"></div>
+
+      <hr style="border-color:rgba(255,255,255,0.1); margin-bottom:22px;">
+      <h3 style="margin-bottom:14px;">Tambah / Edit Layanan & Armada (Bisa Unggah Lebih dari 2 Foto)</h3>
+      <input type="hidden" id="editSrvId">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nama Layanan / Unit Armada *</label>
+          <input type="text" id="srvTitle" class="form-control" placeholder="Contoh: Toyota Fortuner GR Sport">
+        </div>
+        <div class="form-group">
+          <label>Kategori Layanan *</label>
+          <select id="srvCategory" class="form-control"></select>
+        </div>
+      </div>
+      <div class="form-grid" style="grid-template-columns: repeat(3, 1fr);">
+        <div class="form-group">
+          <label>Harga Harian (Rp) *</label>
+          <input type="number" id="srvDaily" class="form-control" placeholder="850000">
+        </div>
+        <div class="form-group">
+          <label>Harga Mingguan (Rp)</label>
+          <input type="number" id="srvWeekly" class="form-control" placeholder="5500000">
+        </div>
+        <div class="form-group">
+          <label>Harga Bulanan (Rp)</label>
+          <input type="number" id="srvMonthly" class="form-control" placeholder="19000000">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Spesifikasi Singkat</label>
+          <input type="text" id="srvSpecs" class="form-control" placeholder="7 Kursi • Matic • Lepas Kunci / +Driver">
+        </div>
+        <div class="form-group">
+          <label>Upload Foto Armada/Paket (Pilih Banyak / Lebih dari 2 Foto)</label>
+          <input type="file" id="srvPhotosInput" class="form-control" accept="image/*" multiple>
+        </div>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label style="cursor:pointer;"><input type="checkbox" id="srvPopular" checked> Tampilkan di Showcase Populer Beranda</label>
+      </div>
+      <button class="btn-primary" onclick="saveServiceItem(this)">💾 Simpan Layanan</button>
+
+      <div style="overflow-x:auto; margin-top:24px;">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th>Layanan</th>
+              <th>Kategori</th>
+              <th>Harga Harian</th>
+              <th>Foto</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="adminServicesTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: ONGKOS ANTAR & KONTAK WA -->
+    <div class="adm-panel" id="tabDelivery">
+      <div class="form-grid">
+        <div>
+          <h3 style="margin-bottom:12px;">Setting Biaya Ongkos Antar</h3>
+          <div style="display:flex; gap:8px; margin-bottom:12px;">
+            <input type="text" id="zoneNameInput" class="form-control" placeholder="Area (misal: Bandara / Canggu)">
+            <input type="number" id="zoneFeeInput" class="form-control" placeholder="Biaya (Rp)">
+            <button class="btn-primary" onclick="addDeliveryZone()">+ Tambah</button>
+          </div>
+          <div id="deliveryZoneList"></div>
+        </div>
+
+        <div>
+          <h3 style="margin-bottom:12px;">Kontak WhatsApp Admin (Bisa > 1 Admin)</h3>
+          <div style="display:flex; gap:8px; margin-bottom:12px;">
+            <input type="text" id="waNameInput" class="form-control" placeholder="Label Admin (misal: Admin Tour)">
+            <input type="text" id="waPhoneInput" class="form-control" placeholder="62812xxxx">
+            <button class="btn-primary" onclick="addWaAdmin()">+ Tambah</button>
+          </div>
+          <div id="waAdminManageList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: FILTER TESTIMONI -->
+    <div class="adm-panel" id="tabTesti">
+      <h3 style="margin-bottom:12px;">Moderasi & Filter Testimoni Pengunjung</h3>
+      <p style="font-size:0.86rem; color:#9ca3af; margin-bottom:14px;">Setujui (Tampilkan) atau sembunyikan testimoni yang masuk dari pengunjung.</p>
+      <div id="adminTestiList"></div>
+    </div>
+
+    <!-- TAB 5: UPDATE GALERY & PORTOFOLIO -->
+    <div class="adm-panel" id="tabGallery">
+      <h3 style="margin-bottom:12px;">Tambah Foto Galery / Portofolio</h3>
+      <div class="form-grid" style="grid-template-columns: 1fr 1.5fr 1.5fr auto; align-items:end;">
+        <div class="form-group" style="margin:0;">
+          <label>Halaman Tujuan</label>
+          <select id="galType" class="form-control">
+            <option value="Galery">Halaman Galery</option>
+            <option value="Portofolio">Halaman Portofolio</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label>Judul Dokumentasi</label>
+          <input type="text" id="galTitle" class="form-control" placeholder="Contoh: Tour Uluwatu Rombongan">
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label>Upload Foto</label>
+          <input type="file" id="galFile" class="form-control" accept="image/*">
+        </div>
+        <button class="btn-primary" onclick="addGalleryItem(this)">+ Upload</button>
+      </div>
+      <div class="masonry-grid" id="adminGalleryGrid" style="margin-top:22px;"></div>
+    </div>
+
+    <!-- TAB 6: ORDERAN & REMINDER H-1 -->
+    <div class="adm-panel" id="tabOrders">
+      <h3 style="margin-bottom:10px;">Monitor Orderan & Kirim Reminder H-1 WhatsApp</h3>
+      <p style="font-size:0.86rem; color:#9ca3af; margin-bottom:16px;">Daftar pemesanan dari kalkulator website. Klik tombol <b>Kirim Reminder H-1</b> untuk mengingatkan customer H-1 sebelum jadwal keberangkatan.</p>
+      <div id="adminOrdersList"></div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/supabase-sync.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const isCloudEnabled = () => (typeof GBT_SUPABASE !== "undefined" && GBT_SUPABASE.hasCredentials());
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const badge = document.getElementById("cloudBadge");
+      if (isCloudEnabled()) {
+        badge.textContent = "☁️ Mode Cloud Supabase";
+        badge.style.color = "#86efac";
+        document.getElementById("loginHintText").innerHTML = "Login menggunakan <strong>Email & Password Admin Supabase</strong> Anda:";
+        const session = await GBT_SUPABASE.getSession();
+        if (session) {
+          showDashboard();
+        }
+      } else {
+        badge.textContent = "💾 Mode Lokal (Supabase Belum Diisi)";
+        document.getElementById("adminEmailInput").style.display = "none";
+      }
+    });
+
+    function showDashboard() {
+      document.getElementById("adminLoginBox").style.display = "none";
+      document.getElementById("adminDashboard").style.display = "block";
+      document.getElementById("btnLogout").style.display = "inline-block";
+      loadAdminData();
+    }
+
+    async function loginAdmin() {
+      const email = document.getElementById("adminEmailInput").value.trim();
+      const pass = document.getElementById("adminPassInput").value;
+      const btn = document.getElementById("btnLoginSubmit");
+
+      if (isCloudEnabled()) {
+        if (!email || !pass) return alert("Masukkan Email & Password Admin Supabase!");
+        btn.disabled = true;
+        btn.textContent = "⏳ Memverifikasi...";
+        const res = await GBT_SUPABASE.signInAdmin(email, pass);
+        btn.disabled = false;
+        btn.textContent = "Masuk Dashboard";
+        if (!res.ok) return alert("Login Supabase gagal: " + res.error);
+        const cloudData = await GBT_SUPABASE.pullAllData(getStore());
+        saveStore(cloudData);
+        showDashboard();
+        return;
+      }
+
+      if (pass === "admin123") {
+        showDashboard();
+      } else {
+        alert("Password salah! Gunakan: admin123");
+      }
+    }
+
+    async function logoutAdmin() {
+      if (isCloudEnabled()) await GBT_SUPABASE.signOutAdmin();
+      location.reload();
+    }
+
+    function switchAdmTab(tabId, btn) {
+      document.querySelectorAll(".adm-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".adm-tab").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function loadAdminData() {
+      const store = getStore();
+      document.getElementById("setTagline").value = store.settings.tagline;
+      document.getElementById("setEmail").value = store.settings.email;
+      document.getElementById("setAddress").value = store.settings.address;
+
+      document.getElementById("categoryBadgeList").innerHTML = store.categories.map((c, i) => `
+        <span style="background:#2d0e0e; border:1px solid rgba(255,255,255,0.15); padding:6px 12px; border-radius:8px; font-size:0.85rem;">
+          ${c} <button onclick="deleteCategory(${i})" style="background:none; border:none; color:#ff6b81; margin-left:6px; cursor:pointer;">✕</button>
+        </span>
+      `).join("");
+
+      document.getElementById("srvCategory").innerHTML = store.categories.map(c => `<option value="${c}">${c}</option>`).join("");
+
+      document.getElementById("adminServicesTbody").innerHTML = store.services.map(s => `
+        <tr>
+          <td><strong>${s.title}</strong></td>
+          <td>${s.category}</td>
+          <td>${formatRupiah(s.priceDaily)}</td>
+          <td>${s.photos.length} Foto</td>
+          <td><span class="${s.active ? 'badge-on' : 'badge-off'}">${s.active ? 'Aktif' : 'Nonaktif'}</span></td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-sm" style="background:#2563eb; color:#fff;" onclick="toggleServiceActive('${s.id}')">${s.active ? 'Nonaktifkan' : 'Aktifkan'}</button>
+            <button class="btn-sm" style="background:#d97706; color:#fff;" onclick="editService('${s.id}')">Edit</button>
+            <button class="btn-sm" style="background:#dc2626; color:#fff;" onclick="deleteService('${s.id}')">Hapus</button>
+          </td>
+        </tr>
+      `).join("");
+
+      document.getElementById("deliveryZoneList").innerHTML = store.deliveryZones.map((z, idx) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#240d0d; padding:10px 14px; border-radius:10px; margin-bottom:8px;">
+          <span>${z.name} — <strong>${formatRupiah(z.fee)}</strong></span>
+          <button class="btn-sm" style="background:#dc2626; color:#fff;" onclick="deleteZone(${idx})">Hapus</button>
+        </div>
+      `).join("");
+
+      document.getElementById("waAdminManageList").innerHTML = store.waAdmins.map((a, idx) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#240d0d; padding:10px 14px; border-radius:10px; margin-bottom:8px;">
+          <span>${a.name} (<strong>+${a.phone}</strong>)</span>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-sm" style="background:${a.active ? '#16a34a' : '#4b5563'}; color:#fff;" onclick="toggleWaAdmin(${idx})">${a.active ? 'Aktif' : 'Off'}</button>
+            <button class="btn-sm" style="background:#dc2626; color:#fff;" onclick="deleteWaAdmin(${idx})">Hapus</button>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("adminTestiList").innerHTML = store.testimonials.map((t, idx) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#240d0d; padding:12px 16px; border-radius:12px; margin-bottom:10px; gap:12px;">
+          <div>
+            <strong>${t.name}</strong> (${"⭐".repeat(t.rating)}) — <span class="${t.approved ? 'badge-on' : 'badge-off'}">${t.approved ? 'Tampil' : 'Menunggu / Sembunyi'}</span>
+            <p style="font-size:0.85rem; color:#d1d5db; margin-top:4px;">"${t.message}"</p>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-sm" style="background:#2563eb; color:#fff;" onclick="toggleTesti(${idx})">${t.approved ? 'Sembunyikan' : 'Setujui & Tampilkan'}</button>
+            <button class="btn-sm" style="background:#dc2626; color:#fff;" onclick="deleteTesti(${idx})">Hapus</button>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("adminGalleryGrid").innerHTML = store.gallery.map((g, idx) => `
+        <div class="gallery-item">
+          <img src="${g.img}" alt="${g.title}">
+          <div class="gallery-caption" style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <span class="cf-badge">${g.type}</span>
+              <h5 style="font-size:0.9rem; margin-top:4px;">${g.title}</h5>
+            </div>
+            <button class="btn-sm" style="background:#dc2626; color:#fff;" onclick="deleteGallery(${idx})">Hapus</button>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("adminOrdersList").innerHTML = store.orders.length === 0
+        ? "<p style='color:#9ca3af;'>Belum ada orderan tercatat.</p>"
+        : store.orders.map(o => {
+            const reminderMsg = GBT_CONFIG.reminderH1.messageTemplate
+              .replace("{customerName}", o.customerName)
+              .replace("{serviceName}", o.serviceName)
+              .replace("{startDate}", o.startDate)
+              .replace("{duration}", o.duration)
+              .replace("{deliveryOption}", o.deliveryOption)
+              .replace("{totalPrice}", o.totalPrice);
+            const cleanPhone = (o.customerPhone || "").replace(/^0/, "62").replace(/[^0-9]/g, "");
+            return `
+              <div style="background:#240d0d; padding:14px; border-radius:12px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <div>
+                  <strong>${o.customerName}</strong> • ${o.serviceName}<br>
+                  <span style="font-size:0.84rem; color:#fca5a5;">Mulai: ${o.startDate} | Durasi: ${o.duration} | Total: ${o.totalPrice}</span>
+                </div>
+                <a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent(reminderMsg)}" target="_blank" class="btn-wa-top">🔔 Kirim Reminder H-1 WA</a>
+              </div>
+            `;
+          }).join("");
+    }
+
+    async function saveGeneralSettings(btn) {
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Menyimpan..."; }
+      const store = getStore();
+      store.settings.tagline = document.getElementById("setTagline").value;
+      store.settings.email = document.getElementById("setEmail").value;
+      store.settings.address = document.getElementById("setAddress").value;
+
+      const logoFile = document.getElementById("setLogoFile").files[0];
+      if (logoFile) store.settings.logoUrl = await GBT_SUPABASE.uploadMedia(logoFile, "branding");
+
+      const bgFile = document.getElementById("setHeroBgFile").files[0];
+      if (bgFile) store.settings.heroBgImage = await GBT_SUPABASE.uploadMedia(bgFile, "branding");
+
+      saveStore(store);
+      if (isCloudEnabled()) await GBT_SUPABASE.upsertSettings(store.settings);
+      applyGlobalBranding();
+      if (btn) { btn.disabled = false; btn.textContent = "💾 Simpan Pengaturan Umum"; }
+      alert("Pengaturan umum berhasil disimpan!");
+    }
+
+    async function resetHeroBg() {
+      const store = getStore();
+      store.settings.heroBgImage = "";
+      saveStore(store);
+      if (isCloudEnabled()) await GBT_SUPABASE.upsertSettings(store.settings);
+      alert("Background Beranda dikembalikan ke default Dark Merah!");
+    }
+
+    async function addCategory() {
+      const name = document.getElementById("newCategoryName").value.trim();
+      if (!name) return;
+      const store = getStore();
+      store.categories.push(name);
+      saveStore(store);
+      if (isCloudEnabled()) await GBT_SUPABASE.syncCategories(store.categories);
+      document.getElementById("newCategoryName").value = "";
+      loadAdminData();
+    }
+
+    async function deleteCategory(idx) {
+      const store = getStore();
+      store.categories.splice(idx, 1);
+      saveStore(store);
+      if (isCloudEnabled()) await GBT_SUPABASE.syncCategories(store.categories);
+      loadAdminData();
+    }
+
+    async function saveServiceItem(btn) {
+      const store = getStore();
+      const editId = document.getElementById("editSrvId").value;
+      const title = document.getElementById("srvTitle").value.trim();
+      const category = document.getElementById("srvCategory").value;
+      const priceDaily = parseInt(document.getElementById("srvDaily").value || 0, 10);
+      const priceWeekly = parseInt(document.getElementById("srvWeekly").value || 0, 10);
+      const priceMonthly = parseInt(document.getElementById("srvMonthly").value || 0, 10);
+      const specs = document.getElementById("srvSpecs").value.trim();
+      const popular = document.getElementById("srvPopular").checked;
+
+      if (!title || !priceDaily) return alert("Nama layanan & harga harian wajib diisi!");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Mengunggah & Menyimpan..."; }
+
+      const files = Array.from(document.getElementById("srvPhotosInput").files || []);
+      let uploadedPhotos = [];
+      for (const f of files) {
+        uploadedPhotos.push(await GBT_SUPABASE.uploadMedia(f, "services"));
+      }
+
+      let targetItem;
+      if (editId) {
+        const idx = store.services.findIndex(s => s.id === editId);
+        if (idx !== -1) {
+          store.services[idx] = {
+            ...store.services[idx],
+            title, category, priceDaily, priceWeekly, priceMonthly, specs, popular,
+            photos: uploadedPhotos.length > 0 ? uploadedPhotos : store.services[idx].photos
+          };
+          targetItem = store.services[idx];
+        }
+      } else {
+        targetItem = {
+          id: "srv_" + Date.now(),
+          title, category, priceDaily, priceWeekly, priceMonthly,
+          unitLabel: "Hari",
+          specs, popular, active: true,
+          photos: uploadedPhotos.length > 0 ? uploadedPhotos : ["https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=800&q=80"]
+        };
+        store.services.unshift(targetItem);
+      }
+
+      saveStore(store);
+      if (isCloudEnabled() && targetItem) await GBT_SUPABASE.upsertService(targetItem);
+
+      document.getElementById("editSrvId").value = "";
+      document.getElementById("srvTitle").value = "";
+      document.getElementById("srvDaily").value = "";
+      document.getElementById("srvWeekly").value = "";
+      document.getElementById("srvMonthly").value = "";
+      document.getElementById("srvSpecs").value = "";
+      document.getElementById("srvPhotosInput").value = "";
+      if (btn) { btn.disabled = false; btn.textContent = "💾 Simpan Layanan"; }
+      loadAdminData();
+      alert("Data layanan berhasil disimpan!");
+    }
+
+    function editService(id) {
+      const store = getStore();
+      const s = store.services.find(item => item.id === id);
+      if (!s) return;
+      document.getElementById("editSrvId").value = s.id;
+      document.getElementById("srvTitle").value = s.title;
+      document.getElementById("srvCategory").value = s.category;
+      document.getElementById("srvDaily").value = s.priceDaily;
+      document.getElementById("srvWeekly").value = s.priceWeekly || "";
+      document.getElementById("srvMonthly").value = s.priceMonthly || "";
+      document.getElementById("srvSpecs").value = s.specs;
+      document.getElementById("srvPopular").checked = s.popular;
+      window.scrollTo({ top: 200, behavior: "smooth" });
+    }
+
+    async function toggleServiceActive(id) {
+      const store = getStore();
+      const s = store.services.find(item => item.id === id);
+      if (s) {
+        s.active = !s.active;
+        saveStore(store);
+        if (isCloudEnabled()) await GBT_SUPABASE.upsertService(s);
+      }
+      loadAdminData();
+    }
+
+    async function deleteService(id) {
+      if (!confirm("Hapus layanan ini?")) return;
+      const store = getStore();
+      store.services = store.services.filter(item => item.id !== id);
+      saveStore(store);
+      if (isCloudEnabled()) await GBT_SUPABASE.deleteService(id);
+      loadAdminData();
+    }
+
+    async function addDeliveryZone() {
+      const name = document.getElementById("zoneNameInput").value.trim();
+      const fee = parseInt(document.getElementById("zoneFeeInput").value || 0, 10);
+      if (!name) return;
+      const store = getStore();
+      store.deliveryZones.push({ id: "z_" + Date.now(), name, fee });
+      saveStore(store);
+      if (isCloudEnabled()) await GBT_SUPABASE.syncDeliveryZones(store.deliveryZones);
+      document.getElementById("zoneNameInput").value = "";
+      document.getElementById("zoneFeeInput").value = "";
+      loadAdminData();
+    }
+
+    async function deleteZone(idx) {
+      const store = getStore();
+      store.deliveryZones.splice(idx, 1);
+      saveStore(store);
+      if (isCloudEnabled()) await GBT_SUPABASE.syncDeliveryZones(store.deliveryZones);
+      loadAdminData();
+    }
+
+    async function addWaAdmin() {
+      const name = document.getElementById("waNameInput").value.trim();
+      const phone = document.getElementById("waPhoneInput").value.trim().replace(/[^0-9]/g, "");
+      if (!name || !phone) return;
+      const store = getStore();
+      store.waAdmins.push({ id: "adm_" + Date.now(), name, phone, active: true });
+      saveStore(store);
+      if (isCloudEnabled()) await GBT_SUPABASE.syncWaAdmins(store.waAdmins);
+      document.getElementById("waNameInput").value = "";
+      document.getElementById("waPhoneInput").value = "";
+      loadAdminData();
+    }
+
+    async function toggleWaAdmin(idx) {
+      const store = getStore();
+      store.waAdmins[idx].active = !store.waAdmins[idx].active;
+      saveStore(store);
+      if (isCloudEnabled()) await GBT_SUPABASE.syncWaAdmins(store.waAdmins);
+      loadAdminData();
+    }
+
+    async function deleteWaAdmin(idx) {
+      const store = getStore();
+      store.waAdmins.splice(idx, 1);
+      saveStore(store);
+      if (isCloudEnabled()) await GBT_SUPABASE.syncWaAdmins(store.waAdmins);
+      loadAdminData();
+    }
+
+    async function toggleTesti(idx) {
+      const store = getStore();
+      const target = store.testimonials[idx];
+      if (!target) return;
+      target.approved = !target.approved;
+      saveStore(store);
+      if (isCloudEnabled()) await GBT_SUPABASE.updateTestimonial(target);
+      loadAdminData();
+    }
+
+    async function deleteTesti(idx) {
+      const store = getStore();
+      const target = store.testimonials[idx];
+      if (!target) return;
+      store.testimonials.splice(idx, 1);
+      saveStore(store);
+      if (isCloudEnabled()) await GBT_SUPABASE.deleteTestimonial(target.id);
+      loadAdminData();
+    }
+
+    async function addGalleryItem(btn) {
+      const type = document.getElementById("galType").value;
+      const title = document.getElementById("galTitle").value.trim();
+      const file = document.getElementById("galFile").files[0];
+      if (!title || !file) return alert("Judul dan foto wajib diisi!");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Mengunggah..."; }
+      const img = await GBT_SUPABASE.uploadMedia(file, "gallery");
+      const newItem = { id: "g_" + Date.now(), type, title, img };
+      const store = getStore();
+      store.gallery.unshift(newItem);
+      saveStore(store);
+      if (isCloudEnabled()) await GBT_SUPABASE.upsertGalleryItem(newItem);
+      document.getElementById("galTitle").value = "";
+      document.getElementById("galFile").value = "";
+      if (btn) { btn.disabled = false; btn.textContent = "+ Upload"; }
+      loadAdminData();
+    }
+
+    async function deleteGallery(idx) {
+      const store = getStore();
+      const target = store.gallery[idx];
+      if (!target) return;
+      store.gallery.splice(idx, 1);
+      saveStore(store);
+      if (isCloudEnabled()) await GBT_SUPABASE.deleteGalleryItem(target.id);
+      loadAdminData();
+    }
+  </script>
+</body>
+</html>

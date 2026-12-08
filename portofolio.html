@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portofolio Layanan — GEDE BALI TRANS</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <a href="index.html" class="brand-box">
+      <img class="js-logo" src="assets/logo.png" alt="Logo Gede Bali Trans">
+      <div class="brand-text">
+        <h1>GEDE BALI <span>TRANS</span></h1>
+        <p class="js-tagline">melangkah demi masa depan</p>
+      </div>
+    </a>
+    <nav class="main-nav">
+      <a href="index.html" class="">Beranda</a>
+      <a href="galery.html" class="">Galery</a>
+      <a href="portofolio.html" class="active">Portofolio</a>
+      <a href="tentang.html" class="">TENTANG</a>
+      <a href="kontak.html" class="">Kontak</a>
+    </nav>
+    <div class="header-actions">
+      <a id="topWaBtn" href="https://wa.me/6281234567890" target="_blank" class="btn-wa-top">💬 Chat WhatsApp</a>
+      <a href="admin.html" class="btn-admin-link" title="Panel Admin">⚙️ Admin</a>
+    </div>
+  </header>
+  <section class="section-container">
+    <div class="section-header">
+      <h3>PORTOFOLIO <span>EVENT & KORPORAT</span></h3>
+      <p>Rekam jejak pelayanan transportasi VIP, event resmi, dan antar jemput sekolah/kantor</p>
+    </div>
+    <div class="masonry-grid" id="portofolioContainer"></div>
+  </section>
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div class="brand-box" style="margin-bottom:12px;">
+          <img class="js-logo" src="assets/logo.png" alt="Logo Gede Bali Trans">
+          <div class="brand-text">
+            <h1>GEDE BALI <span>TRANS</span></h1>
+            <p class="js-tagline">melangkah demi masa depan</p>
+          </div>
+        </div>
+        <p style="color:#a39e9e; font-size:0.9rem;">Layanan Paket Tour Bali, Rental Mobil, Rental Motor, serta Antar Jemput Kantor & Anak Sekolah profesional di Bali.</p>
+      </div>
+      <div>
+        <h4 style="margin-bottom:10px; color:#fff;">Navigasi Halaman</h4>
+        <ul style="list-style:none; line-height:2; font-size:0.9rem;">
+          <li><a href="index.html" style="color:#cbd5e1; text-decoration:none;">Beranda</a></li>
+          <li><a href="galery.html" style="color:#cbd5e1; text-decoration:none;">Galery Perjalanan</a></li>
+          <li><a href="portofolio.html" style="color:#cbd5e1; text-decoration:none;">Portofolio Layanan</a></li>
+          <li><a href="tentang.html" style="color:#cbd5e1; text-decoration:none;">Tentang Kami</a></li>
+          <li><a href="kontak.html" style="color:#cbd5e1; text-decoration:none;">Kontak & Lokasi</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 style="margin-bottom:10px; color:#fff;">Alamat & Kantor Pusat</h4>
+        <p style="color:#cbd5e1; font-size:0.9rem; margin-bottom:8px;">📍 <span class="js-address">Jl. Bypass Ngurah Rai No. 456, Kuta - Badung, Denpasar, Bali</span></p>
+        <p style="color:#cbd5e1; font-size:0.9rem;">✉️ <span class="js-email">info@gedebalitrans.com</span></p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 GEDE BALI TRANS — <span class="js-tagline">melangkah demi masa depan</span>. All Rights Reserved.
+    </div>
+  </footer>
+
+  <!-- AI CUSTOMER SERVICE WIDGET -->
+  <button class="ai-fab" onclick="toggleAIChat()">🤖 Tanya Bli Gede AI (Basa Bali / ID / EN)</button>
+  <div class="ai-chat-window" id="aiChatWindow">
+    <div class="ai-chat-header">
+      <span>🤖 Bli Gede AI Assistant</span>
+      <button onclick="toggleAIChat()" style="background:none; border:none; color:#fff; font-size:1.1rem; cursor:pointer;">✕</button>
+    </div>
+    <div class="ai-chat-messages" id="aiChatMessages">
+      <div class="msg-bot">Om Swastiastu! 👋 Saya <b>Bli Gede AI</b>. Silakan tanya harga sewa mobil, motor, paket tour, atau antar jemput dalam Bahasa Indonesia, Basa Bali, maupun English!</div>
+    </div>
+    <div class="ai-chat-input">
+      <input type="text" id="aiUserInput" placeholder="Ketik pesan / Basa Bali / English..." onkeypress="if(event.key==='Enter') sendAIMessage()">
+      <button class="btn-primary" style="padding:8px 14px;" onclick="sendAIMessage()">Kirim</button>
+    </div>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-sync.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function renderPortofolioPage() {
+      const store = getStore();
+      const items = store.gallery.filter(g => g.type === "Portofolio");
+      document.getElementById("portofolioContainer").innerHTML = items.map(item => `
+        <div class="gallery-item">
+          <img src="${item.img}" alt="${item.title}">
+          <div class="gallery-caption">
+            <span class="cf-badge">Portofolio Resmi</span>
+            <h4 style="font-size:1rem; margin-top:4px;">${item.title}</h4>
+          </div>
+        </div>
+      `).join("");
+    }
+    document.addEventListener("DOMContentLoaded", renderPortofolioPage);
+    document.addEventListener("gbt:cloud-synced", renderPortofolioPage);
+  </script>
+</body>
+</html>

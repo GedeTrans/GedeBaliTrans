@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GEDE BALI TRANS — melangkah demi masa depan</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <a href="index.html" class="brand-box">
+      <img class="js-logo" src="assets/logo.png" alt="Logo Gede Bali Trans">
+      <div class="brand-text">
+        <h1>GEDE BALI <span>TRANS</span></h1>
+        <p class="js-tagline">melangkah demi masa depan</p>
+      </div>
+    </a>
+    <nav class="main-nav">
+      <a href="index.html" class="active">Beranda</a>
+      <a href="galery.html" class="">Galery</a>
+      <a href="portofolio.html" class="">Portofolio</a>
+      <a href="tentang.html" class="">TENTANG</a>
+      <a href="kontak.html" class="">Kontak</a>
+    </nav>
+    <div class="header-actions">
+      <a id="topWaBtn" href="https://wa.me/6281234567890" target="_blank" class="btn-wa-top">💬 Chat WhatsApp</a>
+      <a href="admin.html" class="btn-admin-link" title="Panel Admin">⚙️ Admin</a>
+    </div>
+  </header>
+
+  <section class="hero" id="heroSection">
+    <div class="hero-content">
+      <span class="hero-badge">🌴 TRANSPORTASI & WISATA TERPERCAYA DI BALI</span>
+      <h2>GEDE BALI <span>TRANS</span></h2>
+      <div class="hero-tagline js-tagline">melangkah demi masa depan</div>
+      <p class="hero-desc">Solusi lengkap Paket Tour Bali, Rental Mobil Lepas Kunci / +Driver, Rental Motor, hingga Antar Jemput Kantor & Anak Sekolah dengan armada terawat dan harga transparan.</p>
+      <div class="hero-btns">
+        <a href="#layananSection" class="btn-primary">🚘 Pilih Layanan & Hitung Tarif</a>
+        <a href="kontak.html" class="btn-outline">📞 Hubungi Admin</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-container" id="layananSection">
+    <div class="section-header">
+      <h3>LAYANAN <span>POPULER KAMI</span></h3>
+      <p>Showcase layanan unggulan yang bergulir otomatis — klik kartu untuk melihat detail & kalkulasi sewa</p>
+    </div>
+
+    <div class="coverflow-wrapper">
+      <div class="coverflow-stage" id="popularStage"></div>
+      <div class="cf-controls">
+        <button class="cf-btn-nav" id="popPrev">❮</button>
+        <div class="cf-dots" id="popularDots"></div>
+        <button class="cf-btn-nav" id="popNext">❯</button>
+      </div>
+    </div>
+
+    <div class="section-header" style="margin-top:20px;">
+      <h3>PILIHAN <span>ARMADA & PAKET</span></h3>
+      <p>Pilih kategori layanan sesuai kebutuhan perjalanan Anda di Bali</p>
+    </div>
+    <div class="category-tabs" id="categoryTabs"></div>
+    <div class="services-grid" id="servicesGrid"></div>
+  </section>
+
+  <section class="section-container" style="background: linear-gradient(180deg, #160505 0%, #0f0505 100%); border-top:1px solid rgba(255,255,255,0.08);">
+    <div class="section-header">
+      <h3>TESTIMONI <span>PELANGGAN KAMI</span></h3>
+      <p>Pengalaman nyata pelanggan bersama Gede Bali Trans — bergulir secara langsung</p>
+    </div>
+
+    <div class="coverflow-wrapper">
+      <div class="coverflow-stage" id="testiStage"></div>
+      <div class="cf-controls">
+        <button class="cf-btn-nav" id="testiPrev">❮</button>
+        <div class="cf-dots" id="testiDots"></div>
+        <button class="cf-btn-nav" id="testiNext">❯</button>
+      </div>
+    </div>
+
+    <div class="testi-form-box">
+      <h4 style="font-size:1.25rem; margin-bottom:6px; text-align:center;">✍️ Bagikan Pengalaman Anda</h4>
+      <p style="font-size:0.88rem; color:#a39e9e; text-align:center; margin-bottom:18px;">Tulis ulasan dan unggah foto perjalanan Anda bersama Gede Bali Trans</p>
+      <form onsubmit="handleTestiSubmit(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Nama Lengkap *</label>
+            <input type="text" id="testiName" class="form-control" placeholder="Contoh: Made Wirawan" required>
+          </div>
+          <div class="form-group">
+            <label>Kota / Negara Asal</label>
+            <input type="text" id="testiOrigin" class="form-control" placeholder="Contoh: Denpasar / Jakarta">
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Rating Kepuasan</label>
+            <select id="testiRating" class="form-control">
+              <option value="5">⭐⭐⭐⭐⭐ (5/5 Sangat Puas)</option>
+              <option value="4">⭐⭐⭐⭐ (4/5 Puas)</option>
+              <option value="3">⭐⭐⭐ (3/5 Cukup)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Upload Foto Perjalanan (Opsional)</label>
+            <input type="file" id="testiPhotoInput" class="form-control" accept="image/*">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Ulasan / Testimoni Anda *</label>
+          <textarea id="testiMessage" rows="3" class="form-control" placeholder="Ceritakan pengalaman layanan driver, armada, atau paket tour kami..." required></textarea>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">🚀 Kirim Testimoni ke Showcase</button>
+      </form>
+    </div>
+  </section>
+
+  <div class="modal-overlay" id="bookingModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h4 style="font-size:1.15rem;">Kalkulator Sewa & Pemesanan WhatsApp</h4>
+          <span style="font-size:0.8rem; color:#fca5a5;">Hitung estimasi biaya harian, mingguan, bulanan & ongkos antar</span>
+        </div>
+        <button class="modal-close" onclick="closeBookingModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; gap:14px; align-items:center; background:#f8fafc; padding:12px; border-radius:12px; margin-bottom:18px; border:1px solid #e2e8f0;">
+          <img id="modalSrvImg" src="" alt="" style="width:85px; height:62px; object-fit:cover; border-radius:8px;">
+          <div>
+            <h4 id="modalSrvTitle" style="font-size:1.05rem; color:#111827;"></h4>
+            <p id="modalSrvSpecs" style="font-size:0.82rem; color:#6b7280;"></p>
+          </div>
+        </div>
+
+        <div class="calc-grid">
+          <div>
+            <label style="font-weight:700; font-size:0.86rem; display:block; margin-bottom:6px;">1. Pilih Paket Durasi Sewa</label>
+            <div class="duration-tabs">
+              <button type="button" class="dur-btn active" data-type="daily" onclick="setDurationType('daily')">Harian</button>
+              <button type="button" class="dur-btn" data-type="weekly" onclick="setDurationType('weekly')">Mingguan</button>
+              <button type="button" class="dur-btn" data-type="monthly" onclick="setDurationType('monthly')">Bulanan</button>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+              <div>
+                <label style="font-size:0.82rem; font-weight:600;">Dari Tanggal</label>
+                <input type="date" id="startDate" class="modal-input" onchange="calculateTotal()">
+              </div>
+              <div>
+                <label style="font-size:0.82rem; font-weight:600;">Sampai Tanggal</label>
+                <input type="date" id="endDate" class="modal-input" onchange="calculateTotal()">
+              </div>
+            </div>
+
+            <div class="delivery-box">
+              <label style="display:flex; align-items:center; gap:8px; font-weight:700; font-size:0.9rem; cursor:pointer; color:#991b1b;">
+                <input type="checkbox" id="deliveryToggle" onchange="calculateTotal()" style="width:18px; height:18px;">
+                Gunakan Opsi Antar Jemput Unit
+              </label>
+              <div id="deliveryZoneWrapper" style="display:none; margin-top:10px;">
+                <label style="font-size:0.8rem; color:#7f1d1d; display:block; margin-bottom:4px;">Pilih Area Pengantaran:</label>
+                <select id="deliveryZoneSelect" class="modal-input" onchange="calculateTotal()"></select>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label style="font-weight:700; font-size:0.86rem; display:block; margin-bottom:6px;">2. Data Pemesan & Admin WA</label>
+            <div style="margin-bottom:10px;">
+              <input type="text" id="custName" class="modal-input" placeholder="Nama Anda *" required>
+            </div>
+            <div style="margin-bottom:10px;">
+              <input type="tel" id="custPhone" class="modal-input" placeholder="Nomor WhatsApp Anda (08xx...)">
+            </div>
+            <div style="margin-bottom:12px;">
+              <label style="font-size:0.8rem; font-weight:600; color:#4b5563;">Pilih Tujuan WhatsApp Admin:</label>
+              <select id="waAdminSelect" class="modal-input"></select>
+            </div>
+
+            <div class="price-summary-box">
+              <div class="summary-row"><span>Durasi:</span><strong id="sumDurationText">1 Hari</strong></div>
+              <div class="summary-row"><span>Biaya Sewa:</span><span id="sumBasePrice">Rp 0</span></div>
+              <div class="summary-row"><span>Biaya Antar:</span><span id="sumDeliveryFee">Rp 0</span></div>
+              <div class="summary-total"><span>Total Estimasi:</span><span id="sumGrandTotal">Rp 0</span></div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn-book-wa" style="margin-top:18px; padding:14px; font-size:1rem;" onclick="submitBookingToWhatsApp()">
+          💬 Kirim Pesanan ke WhatsApp Admin
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div class="brand-box" style="margin-bottom:12px;">
+          <img class="js-logo" src="assets/logo.png" alt="Logo Gede Bali Trans">
+          <div class="brand-text">
+            <h1>GEDE BALI <span>TRANS</span></h1>
+            <p class="js-tagline">melangkah demi masa depan</p>
+          </div>
+        </div>
+        <p style="color:#a39e9e; font-size:0.9rem;">Layanan Paket Tour Bali, Rental Mobil, Rental Motor, serta Antar Jemput Kantor & Anak Sekolah profesional di Bali.</p>
+      </div>
+      <div>
+        <h4 style="margin-bottom:10px; color:#fff;">Navigasi Halaman</h4>
+        <ul style="list-style:none; line-height:2; font-size:0.9rem;">
+          <li><a href="index.html" style="color:#cbd5e1; text-decoration:none;">Beranda</a></li>
+          <li><a href="galery.html" style="color:#cbd5e1; text-decoration:none;">Galery Perjalanan</a></li>
+          <li><a href="portofolio.html" style="color:#cbd5e1; text-decoration:none;">Portofolio Layanan</a></li>
+          <li><a href="tentang.html" style="color:#cbd5e1; text-decoration:none;">Tentang Kami</a></li>
+          <li><a href="kontak.html" style="color:#cbd5e1; text-decoration:none;">Kontak & Lokasi</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 style="margin-bottom:10px; color:#fff;">Alamat & Kantor Pusat</h4>
+        <p style="color:#cbd5e1; font-size:0.9rem; margin-bottom:8px;">📍 <span class="js-address">Jl. Bypass Ngurah Rai No. 456, Kuta - Badung, Denpasar, Bali</span></p>
+        <p style="color:#cbd5e1; font-size:0.9rem;">✉️ <span class="js-email">info@gedebalitrans.com</span></p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 GEDE BALI TRANS — <span class="js-tagline">melangkah demi masa depan</span>. All Rights Reserved.
+    </div>
+  </footer>
+
+  <!-- AI CUSTOMER SERVICE WIDGET -->
+  <button class="ai-fab" onclick="toggleAIChat()">🤖 Tanya Bli Gede AI (Basa Bali / ID / EN)</button>
+  <div class="ai-chat-window" id="aiChatWindow">
+    <div class="ai-chat-header">
+      <span>🤖 Bli Gede AI Assistant</span>
+      <button onclick="toggleAIChat()" style="background:none; border:none; color:#fff; font-size:1.1rem; cursor:pointer;">✕</button>
+    </div>
+    <div class="ai-chat-messages" id="aiChatMessages">
+      <div class="msg-bot">Om Swastiastu! 👋 Saya <b>Bli Gede AI</b>. Silakan tanya harga sewa mobil, motor, paket tour, atau antar jemput dalam Bahasa Indonesia, Basa Bali, maupun English!</div>
+    </div>
+    <div class="ai-chat-input">
+      <input type="text" id="aiUserInput" placeholder="Ketik pesan / Basa Bali / English..." onkeypress="if(event.key==='Enter') sendAIMessage()">
+      <button class="btn-primary" style="padding:8px 14px;" onclick="sendAIMessage()">Kirim</button>
+    </div>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-sync.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
