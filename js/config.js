@@ -41,7 +41,7 @@ const GBT_CONFIG = {
   // 4. KONFIGURASI AI CUSTOMER SERVICE (GEMINI API - MULTI BAHASA + BASA BALI)
   geminiAI: {
     enabled: true,
-    apiKey: "AQ.Ab8RN6J9MsliShtt5ukcQr4Sx3AOYhRgMDKbeF6xAeeT_Zycdw",
+    apiKey: "AQ.Ab8RN6L7Q4mbwJk59P-L5qV_4uSXJKZtypic36yZTEUamAol9g",
     model: "gemini-flash-latest",
     botName: "Bli Gede AI Assistant",
     systemInstruction: `Kamu adalah 'Bli Gede AI', asisten customer service resmi dari GEDE BALI TRANS ("melangkah demi masa depan") yang berlokasi di Badung & Denpasar, Bali.
