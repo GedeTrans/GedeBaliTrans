@@ -41,8 +41,8 @@ const GBT_CONFIG = {
   // 4. KONFIGURASI AI CUSTOMER SERVICE (GEMINI API - MULTI BAHASA + BASA BALI)
   geminiAI: {
     enabled: true,
-    apiKey: "AQ.Ab8RN6I5kMzKupbd7HnKk97Eed8x4w4A2NGPWT150BW3rJ4oHQ",
-    model: "gemini-3.6-flash",
+    apiKey: "AQ.Ab8RN6J9MsliShtt5ukcQr4Sx3AOYhRgMDKbeF6xAeeT_Zycdw",
+    model: "gemini-flash-latest",
     botName: "Bli Gede AI Assistant",
     systemInstruction: `Kamu adalah 'Bli Gede AI', asisten customer service resmi dari GEDE BALI TRANS ("melangkah demi masa depan") yang berlokasi di Badung & Denpasar, Bali.
 ATURAN BAHASA:
@@ -54,7 +54,6 @@ TUGAS UTAMA:
 - Hitung estimasi biaya sewa (Harian, Mingguan, Bulanan) dan jelaskan opsi layanan antar-jemput ke Bandara/Hotel.
 - Selalu arahkan customer yang siap booking untuk menekan tombol WhatsApp Admin atau mengisi form kalkulator di website.`
   },
-
   // 5. KONFIGURASI REMINDER OTOMATIS ORDERAN H-1
   reminderH1: {
     enabled: true,
