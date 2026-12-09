@@ -21,9 +21,9 @@ const GBT_CONFIG = {
     apiGatewayUrl: "https://api.fonnte.com/send",
     apiToken: "ISI_TOKEN_WHATSAPP_GATEWAY_ANDA",
     admins: [
-      { id: "adm1", name: "Admin 1 (Reservasi & Tour)", phone: "6281234567890", active: true },
-      { id: "adm2", name: "Admin 2 (Rental Mobil & Motor)", phone: "6281987654321", active: true },
-      { id: "adm3", name: "Admin 3 (Antar Jemput & VIP 24 Jam)", phone: "6281311223344", active: true }
+      { id: "adm1", name: "Admin 1 (Reservasi & Tour)", phone: "6281999486279", active: true },
+      { id: "adm2", name: "Admin 2 (Rental Mobil & Motor)", phone: "6287830373084", active: true },
+      { id: "adm3", name: "Admin 3 (Antar Jemput & VIP 24 Jam)", phone: "6281246443838", active: true }
     ]
   },
 
