@@ -41,7 +41,7 @@ const GBT_CONFIG = {
   // 4. KONFIGURASI AI CUSTOMER SERVICE (GEMINI API - MULTI BAHASA + BASA BALI)
   geminiAI: {
     enabled: true,
-    apiKey: "AQ.Ab8RN6I5kMzKupbd7HnKk97Eed8x4w4A2NGPWT150BW3rJ4oHQ",
+    apiKey: "AQ.Ab8RN6I5U6lnuADNK3fLl-Ax14m_zfPQUdJ3mxCmwIUDnJ_Wuw",
     model: "gemini-2.5-flash",
     fallbackModels: ["gemini-flash-latest", "gemini-2.5-flash-lite"],
     botName: "Bli Gede AI Assistant",
