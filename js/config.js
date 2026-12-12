@@ -19,7 +19,7 @@ const GBT_CONFIG = {
   // 2. KONFIGURASI WHATSAPP ADMIN (Bisa lebih dari 1 admin)
   whatsapp: {
     apiGatewayUrl: "https://api.fonnte.com/send",
-    apiToken: "ISI_TOKEN_WHATSAPP_GATEWAY_ANDA",
+    apiToken: "Lr6yBPk6HnbJKNSTTiYn",
     admins: [
       { id: "adm1", name: "Admin 1 (Reservasi & Tour)", phone: "6281999486279", active: true },
       { id: "adm2", name: "Admin 2 (Rental Mobil & Motor)", phone: "6287830373084", active: true },
